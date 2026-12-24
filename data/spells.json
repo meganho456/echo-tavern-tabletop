@@ -1,0 +1,102 @@
+{
+  "version": "0.1.0",
+  "count": 12,
+  "spells": [
+    {
+      "id": "s01",
+      "name_zh": "安抚之风",
+      "name_en": "Soothing Wind",
+      "required_tone": "calm",
+      "required_intensity": 1,
+      "effect_zh": "全队士气+2"
+    },
+    {
+      "id": "s02",
+      "name_zh": "欢庆号角",
+      "name_en": "Horn of Celebration",
+      "required_tone": "joy",
+      "required_intensity": 3,
+      "effect_zh": "全队士气+3，宝藏+1"
+    },
+    {
+      "id": "s03",
+      "name_zh": "疾风步",
+      "name_en": "Gale Step",
+      "required_tone": "tense",
+      "required_intensity": 2,
+      "effect_zh": "跳过一次负面效果"
+    },
+    {
+      "id": "s04",
+      "name_zh": "哀悼挽歌",
+      "name_en": "Elegy",
+      "required_tone": "sad",
+      "required_intensity": 1,
+      "effect_zh": "把一次士气损失转为宝藏+1"
+    },
+    {
+      "id": "s05",
+      "name_zh": "雷霆怒吼",
+      "name_en": "Thunder Roar",
+      "required_tone": "angry",
+      "required_intensity": 3,
+      "effect_zh": "击退敌人，士气+2"
+    },
+    {
+      "id": "s06",
+      "name_zh": "惊雷闪",
+      "name_en": "Startle Flash",
+      "required_tone": "surprise",
+      "required_intensity": 2,
+      "effect_zh": "抽两张事件卡选一张"
+    },
+    {
+      "id": "s07",
+      "name_zh": "恐惧尖啸",
+      "name_en": "Fear Shriek",
+      "required_tone": "fear",
+      "required_intensity": 3,
+      "effect_zh": "敌人退散，但士气-1"
+    },
+    {
+      "id": "s08",
+      "name_zh": "净化之息",
+      "name_en": "Cleansing Breath",
+      "required_tone": "disgust",
+      "required_intensity": 2,
+      "effect_zh": "清除毒气/诅咒效果"
+    },
+    {
+      "id": "s09",
+      "name_zh": "星辰祈愿",
+      "name_en": "Star Wish",
+      "required_tone": "awe",
+      "required_intensity": 2,
+      "effect_zh": "回声碎片+1（每局限一次）"
+    },
+    {
+      "id": "s10",
+      "name_zh": "笑声炸弹",
+      "name_en": "Laughter Bomb",
+      "required_tone": "humor",
+      "required_intensity": 2,
+      "effect_zh": "全队士气+2，敌人笑场一回合"
+    },
+    {
+      "id": "s11",
+      "name_zh": "静默结界",
+      "name_en": "Silent Ward",
+      "required_tone": "calm",
+      "required_intensity": 2,
+      "effect_zh": "本轮音景判定自动成功"
+    },
+    {
+      "id": "s12",
+      "name_zh": "回声共鸣",
+      "name_en": "Echo Resonance",
+      "required_tone": "awe",
+      "required_intensity": 3,
+      "effect_zh": "复制上一个成功咒语的效果"
+    }
+  ]
+}

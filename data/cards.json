@@ -1,0 +1,646 @@
+{
+  "version": "0.1.0",
+  "count": 40,
+  "cards": [
+    {
+      "id": "calm-1",
+      "tone": "calm",
+      "title_zh": "篝火夜话",
+      "title_en": "Fireside Tales",
+      "narration_zh": "夜幕降临，冒险者们围坐在篝火旁，远处溪水潺潺，一切都很安宁。",
+      "effect": {
+        "type": "morale",
+        "value": 2
+      },
+      "spell": {
+        "target_tone": "calm",
+        "target_intensity": 1,
+        "prompt_zh": "轻声念出安抚咒语"
+      }
+    },
+    {
+      "id": "calm-2",
+      "tone": "calm",
+      "title_zh": "晨雾湖畔",
+      "title_en": "Misty Lake",
+      "narration_zh": "清晨的雾气浮在湖面上，一只白鹭缓缓飞起，世界安静得只剩呼吸。",
+      "effect": {
+        "type": "treasure",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "calm",
+        "target_intensity": 1,
+        "prompt_zh": "平稳地吟唱"
+      }
+    },
+    {
+      "id": "calm-3",
+      "tone": "calm",
+      "title_zh": "老橡树下",
+      "title_en": "Under the Old Oak",
+      "narration_zh": "老橡树的枝叶遮住阳光，树洞里传来若有若无的风铃声。",
+      "effect": {
+        "type": "fragment",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "awe",
+        "target_intensity": 1,
+        "prompt_zh": "敬畏地低语"
+      }
+    },
+    {
+      "id": "calm-4",
+      "tone": "calm",
+      "title_zh": "雨后小径",
+      "title_en": "After the Rain",
+      "narration_zh": "雨停了，石板路泛着微光，空气里是泥土和青草的味道。",
+      "effect": {
+        "type": "morale",
+        "value": 2
+      },
+      "spell": {
+        "target_tone": "calm",
+        "target_intensity": 2,
+        "prompt_zh": "温和而坚定地宣告"
+      }
+    },
+    {
+      "id": "joy-1",
+      "tone": "joy",
+      "title_zh": "胜利庆典",
+      "title_en": "Victory Feast",
+      "narration_zh": "我们赢啦！酒馆里所有人举起杯子，笑声几乎掀翻屋顶！",
+      "effect": {
+        "type": "morale",
+        "value": 3
+      },
+      "spell": {
+        "target_tone": "joy",
+        "target_intensity": 3,
+        "prompt_zh": "放声欢呼"
+      }
+    },
+    {
+      "id": "joy-2",
+      "tone": "joy",
+      "title_zh": "丰收节",
+      "title_en": "Harvest Festival",
+      "narration_zh": "金黄的麦穗堆满广场，孩子们追着风车跑，乐手奏起欢快的调子。",
+      "effect": {
+        "type": "treasure",
+        "value": 2
+      },
+      "spell": {
+        "target_tone": "joy",
+        "target_intensity": 2,
+        "prompt_zh": "笑着念咒"
+      }
+    },
+    {
+      "id": "joy-3",
+      "tone": "joy",
+      "title_zh": "失而复得",
+      "title_en": "Found Again",
+      "narration_zh": "那枚丢失多年的徽章，竟然就躺在酒馆地板的缝隙里，闪闪发光！",
+      "effect": {
+        "type": "fragment",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "surprise",
+        "target_intensity": 2,
+        "prompt_zh": "惊喜地喊出"
+      }
+    },
+    {
+      "id": "joy-4",
+      "tone": "joy",
+      "title_zh": "彩虹桥",
+      "title_en": "Rainbow Bridge",
+      "narration_zh": "暴雨过后，一道彩虹横跨山谷，桥的那头传来歌声。",
+      "effect": {
+        "type": "morale",
+        "value": 2
+      },
+      "spell": {
+        "target_tone": "joy",
+        "target_intensity": 2,
+        "prompt_zh": "明亮地吟唱"
+      }
+    },
+    {
+      "id": "tense-1",
+      "tone": "tense",
+      "title_zh": "脚步逼近",
+      "title_en": "Footsteps Near",
+      "narration_zh": "身后的脚步声越来越近了，别回头，桥就在前面，千万别停下！",
+      "effect": {
+        "type": "morale",
+        "value": -2
+      },
+      "spell": {
+        "target_tone": "tense",
+        "target_intensity": 3,
+        "prompt_zh": "压低声音快速念咒"
+      }
+    },
+    {
+      "id": "tense-2",
+      "tone": "tense",
+      "title_zh": "绳桥摇晃",
+      "title_en": "The Swaying Bridge",
+      "narration_zh": "绳桥在狂风中剧烈摇晃，木板一块块坠入深渊，每一步都生死一线。",
+      "effect": {
+        "type": "treasure",
+        "value": 2
+      },
+      "spell": {
+        "target_tone": "tense",
+        "target_intensity": 2,
+        "prompt_zh": "屏息念出咒语"
+      }
+    },
+    {
+      "id": "tense-3",
+      "tone": "tense",
+      "title_zh": "倒计时",
+      "title_en": "Countdown",
+      "narration_zh": "沙漏只剩最后一捧沙，石门正在缓缓关闭，快做决定！",
+      "effect": {
+        "type": "fragment",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "tense",
+        "target_intensity": 3,
+        "prompt_zh": "急促地喊出咒语"
+      }
+    },
+    {
+      "id": "tense-4",
+      "tone": "tense",
+      "title_zh": "暗巷对峙",
+      "title_en": "Alley Standoff",
+      "narration_zh": "暗巷尽头，十几双眼睛在黑暗中亮起，空气凝固了。",
+      "effect": {
+        "type": "morale",
+        "value": -2
+      },
+      "spell": {
+        "target_tone": "angry",
+        "target_intensity": 2,
+        "prompt_zh": "威严地喝令"
+      }
+    },
+    {
+      "id": "sad-1",
+      "tone": "sad",
+      "title_zh": "告别信",
+      "title_en": "The Farewell Letter",
+      "narration_zh": "信的最后一行写着：答应我，替我看看明天的日出。墨迹被泪水晕开了。",
+      "effect": {
+        "type": "morale",
+        "value": -2
+      },
+      "spell": {
+        "target_tone": "sad",
+        "target_intensity": 1,
+        "prompt_zh": "哽咽地低语"
+      }
+    },
+    {
+      "id": "sad-2",
+      "tone": "sad",
+      "title_zh": "空椅子",
+      "title_en": "The Empty Chair",
+      "narration_zh": "酒馆角落那把椅子空了很久了，老板每天还是会擦一遍。",
+      "effect": {
+        "type": "treasure",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "calm",
+        "target_intensity": 1,
+        "prompt_zh": "轻声安慰"
+      }
+    },
+    {
+      "id": "sad-3",
+      "tone": "sad",
+      "title_zh": "最后一首歌",
+      "title_en": "The Last Song",
+      "narration_zh": "吟游诗人拨动琴弦，唱起那首再也不会有人合唱的歌。",
+      "effect": {
+        "type": "fragment",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "sad",
+        "target_intensity": 2,
+        "prompt_zh": "带着哭腔吟唱"
+      }
+    },
+    {
+      "id": "sad-4",
+      "tone": "sad",
+      "title_zh": "冬日墓园",
+      "title_en": "Winter Graveyard",
+      "narration_zh": "雪落在墓碑上，名字一个个被白色覆盖，只剩风声。",
+      "effect": {
+        "type": "morale",
+        "value": -1
+      },
+      "spell": {
+        "target_tone": "awe",
+        "target_intensity": 1,
+        "prompt_zh": "肃穆地低语"
+      }
+    },
+    {
+      "id": "angry-1",
+      "tone": "angry",
+      "title_zh": "巨龙咆哮",
+      "title_en": "Dragon's Roar",
+      "narration_zh": "巨龙睁开眼睛，怒吼震碎了洞窟的钟乳石，火焰在喉咙深处翻滚！",
+      "effect": {
+        "type": "morale",
+        "value": -3
+      },
+      "spell": {
+        "target_tone": "angry",
+        "target_intensity": 3,
+        "prompt_zh": "怒吼着施咒"
+      }
+    },
+    {
+      "id": "angry-2",
+      "tone": "angry",
+      "title_zh": "背叛",
+      "title_en": "Betrayal",
+      "narration_zh": "他竟然把地图卖给了敌人！多年的信任，在这一刻碎成齑粉！",
+      "effect": {
+        "type": "morale",
+        "value": -2
+      },
+      "spell": {
+        "target_tone": "angry",
+        "target_intensity": 2,
+        "prompt_zh": "愤怒地质问"
+      }
+    },
+    {
+      "id": "angry-3",
+      "tone": "angry",
+      "title_zh": "砸碎酒杯",
+      "title_en": "Smashed Goblet",
+      "narration_zh": "砰！酒杯在墙上炸开，整个酒馆瞬间安静，所有人盯着那个人。",
+      "effect": {
+        "type": "treasure",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "tense",
+        "target_intensity": 2,
+        "prompt_zh": "克制地低吼"
+      }
+    },
+    {
+      "id": "angry-4",
+      "tone": "angry",
+      "title_zh": "宣战",
+      "title_en": "Declaration of War",
+      "narration_zh": "战旗升起，号角长鸣——从今天起，我们与黑暗势不两立！",
+      "effect": {
+        "type": "fragment",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "angry",
+        "target_intensity": 3,
+        "prompt_zh": "咆哮着宣誓"
+      }
+    },
+    {
+      "id": "surprise-1",
+      "tone": "surprise",
+      "title_zh": "宝箱怪",
+      "title_en": "Mimic Chest",
+      "narration_zh": "宝箱突然张开血盆大口，舌头卷住了你的脚踝！",
+      "effect": {
+        "type": "morale",
+        "value": -2
+      },
+      "spell": {
+        "target_tone": "surprise",
+        "target_intensity": 3,
+        "prompt_zh": "尖叫着施咒"
+      }
+    },
+    {
+      "id": "surprise-2",
+      "tone": "surprise",
+      "title_zh": "天降陨石",
+      "title_en": "Falling Star",
+      "narration_zh": "一颗流星划破夜空，轰然落在山丘上，地面都在颤抖！",
+      "effect": {
+        "type": "fragment",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "awe",
+        "target_intensity": 2,
+        "prompt_zh": "惊叹地喊出"
+      }
+    },
+    {
+      "id": "surprise-3",
+      "tone": "surprise",
+      "title_zh": "会说话的猫",
+      "title_en": "The Talking Cat",
+      "narration_zh": "那只黑猫清了清嗓子，用标准的贵族腔说：晚上好，冒险者。",
+      "effect": {
+        "type": "treasure",
+        "value": 2
+      },
+      "spell": {
+        "target_tone": "humor",
+        "target_intensity": 2,
+        "prompt_zh": "笑着回应"
+      }
+    },
+    {
+      "id": "surprise-4",
+      "tone": "surprise",
+      "title_zh": "镜中人",
+      "title_en": "In the Mirror",
+      "narration_zh": "镜子里的你眨了眨眼——可是你明明没有眨眼。",
+      "effect": {
+        "type": "morale",
+        "value": -1
+      },
+      "spell": {
+        "target_tone": "fear",
+        "target_intensity": 2,
+        "prompt_zh": "颤抖着念咒"
+      }
+    },
+    {
+      "id": "fear-1",
+      "tone": "fear",
+      "title_zh": "门后呼吸",
+      "title_en": "Breathing Behind the Door",
+      "narration_zh": "它就在门后面……我听见它的呼吸了。别开门，求你别开门！",
+      "effect": {
+        "type": "morale",
+        "value": -3
+      },
+      "spell": {
+        "target_tone": "fear",
+        "target_intensity": 3,
+        "prompt_zh": "颤抖尖叫"
+      }
+    },
+    {
+      "id": "fear-2",
+      "tone": "fear",
+      "title_zh": "无脸人",
+      "title_en": "The Faceless One",
+      "narration_zh": "走廊尽头站着一个人，转过身来——脸上什么都没有。",
+      "effect": {
+        "type": "morale",
+        "value": -2
+      },
+      "spell": {
+        "target_tone": "fear",
+        "target_intensity": 2,
+        "prompt_zh": "气息急促地念咒"
+      }
+    },
+    {
+      "id": "fear-3",
+      "tone": "fear",
+      "title_zh": "深渊低语",
+      "title_en": "Whispers of the Abyss",
+      "narration_zh": "深渊里传来呼唤你名字的声音，一遍，又一遍，越来越像你自己。",
+      "effect": {
+        "type": "fragment",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "fear",
+        "target_intensity": 2,
+        "prompt_zh": "发抖地低语"
+      }
+    },
+    {
+      "id": "fear-4",
+      "tone": "fear",
+      "title_zh": "血月升起",
+      "title_en": "Blood Moon",
+      "narration_zh": "月亮变成了血红色，村里的狗齐声哀嚎，影子开始自己移动。",
+      "effect": {
+        "type": "treasure",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "tense",
+        "target_intensity": 3,
+        "prompt_zh": "压低声音急念"
+      }
+    },
+    {
+      "id": "disgust-1",
+      "tone": "disgust",
+      "title_zh": "沼泽毒气",
+      "title_en": "Swamp Gas",
+      "narration_zh": "沼泽咕嘟咕嘟冒着绿泡，臭气熏得人睁不开眼，苍蝇嗡嗡作响。",
+      "effect": {
+        "type": "morale",
+        "value": -2
+      },
+      "spell": {
+        "target_tone": "disgust",
+        "target_intensity": 2,
+        "prompt_zh": "捏着鼻子念咒"
+      }
+    },
+    {
+      "id": "disgust-2",
+      "tone": "disgust",
+      "title_zh": "腐烂盛宴",
+      "title_en": "Rotten Feast",
+      "narration_zh": "长桌上摆满了发霉的盛宴，蛆虫在蛋糕里开派对。",
+      "effect": {
+        "type": "morale",
+        "value": -1
+      },
+      "spell": {
+        "target_tone": "humor",
+        "target_intensity": 1,
+        "prompt_zh": "苦笑着吐槽"
+      }
+    },
+    {
+      "id": "disgust-3",
+      "tone": "disgust",
+      "title_zh": "史莱姆王",
+      "title_en": "Slime King",
+      "narration_zh": "巨大的史莱姆堵住通道，黏液滴滴答答，里面还漂着一只靴子。",
+      "effect": {
+        "type": "treasure",
+        "value": 2
+      },
+      "spell": {
+        "target_tone": "disgust",
+        "target_intensity": 3,
+        "prompt_zh": "干呕着施咒"
+      }
+    },
+    {
+      "id": "disgust-4",
+      "tone": "disgust",
+      "title_zh": "下水道迷宫",
+      "title_en": "Sewer Maze",
+      "narration_zh": "下水道的水没过脚踝，你不敢想水里有什么在蹭你的腿。",
+      "effect": {
+        "type": "fragment",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "tense",
+        "target_intensity": 2,
+        "prompt_zh": "屏息急念"
+      }
+    },
+    {
+      "id": "awe-1",
+      "tone": "awe",
+      "title_zh": "星空神殿",
+      "title_en": "Temple of Stars",
+      "narration_zh": "推开石门，整片星空在穹顶缓缓旋转，神像的眼中亮起微光。",
+      "effect": {
+        "type": "fragment",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "awe",
+        "target_intensity": 2,
+        "prompt_zh": "敬畏地吟唱"
+      }
+    },
+    {
+      "id": "awe-2",
+      "tone": "awe",
+      "title_zh": "世界树",
+      "title_en": "The World Tree",
+      "narration_zh": "巨树的根系蔓延到天边，每一片叶子上都写着一个故事。",
+      "effect": {
+        "type": "morale",
+        "value": 3
+      },
+      "spell": {
+        "target_tone": "awe",
+        "target_intensity": 1,
+        "prompt_zh": "轻声赞叹"
+      }
+    },
+    {
+      "id": "awe-3",
+      "tone": "awe",
+      "title_zh": "鲸鱼云海",
+      "title_en": "Whales in the Clouds",
+      "narration_zh": "云海之上，巨大的鲸鱼缓缓游过，歌声让所有人忘记呼吸。",
+      "effect": {
+        "type": "treasure",
+        "value": 2
+      },
+      "spell": {
+        "target_tone": "joy",
+        "target_intensity": 2,
+        "prompt_zh": "惊喜地欢呼"
+      }
+    },
+    {
+      "id": "awe-4",
+      "tone": "awe",
+      "title_zh": "时间之钟",
+      "title_en": "Clock of Time",
+      "narration_zh": "巨钟的指针逆时针转动，你看见了十年前的自己站在对面。",
+      "effect": {
+        "type": "fragment",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "surprise",
+        "target_intensity": 2,
+        "prompt_zh": "惊叹出声"
+      }
+    },
+    {
+      "id": "humor-1",
+      "tone": "humor",
+      "title_zh": "影子受伤",
+      "title_en": "Wounded Shadow",
+      "narration_zh": "伟大的勇者啊，你刚才那一剑砍中了自己的影子。影子表示很受伤。",
+      "effect": {
+        "type": "morale",
+        "value": 2
+      },
+      "spell": {
+        "target_tone": "humor",
+        "target_intensity": 2,
+        "prompt_zh": "笑着念咒"
+      }
+    },
+    {
+      "id": "humor-2",
+      "tone": "humor",
+      "title_zh": "醉酒矮人",
+      "title_en": "Drunken Dwarf",
+      "narration_zh": "矮人抱着酒桶宣布：从今天起，它就是我的坐骑！然后骑了上去。",
+      "effect": {
+        "type": "morale",
+        "value": 2
+      },
+      "spell": {
+        "target_tone": "humor",
+        "target_intensity": 3,
+        "prompt_zh": "大笑着喊"
+      }
+    },
+    {
+      "id": "humor-3",
+      "tone": "humor",
+      "title_zh": "魔法失误",
+      "title_en": "Magic Mishap",
+      "narration_zh": "咒语念错一个音节，法师的胡子变成了粉红色，还开了一朵花。",
+      "effect": {
+        "type": "treasure",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "humor",
+        "target_intensity": 2,
+        "prompt_zh": "憋笑着施咒"
+      }
+    },
+    {
+      "id": "humor-4",
+      "tone": "humor",
+      "title_zh": "鸡的复仇",
+      "title_en": "Revenge of the Chicken",
+      "narration_zh": "你惹了全村最凶的那只鸡。现在它带着整个鸡群追来了。",
+      "effect": {
+        "type": "fragment",
+        "value": 1
+      },
+      "spell": {
+        "target_tone": "fear",
+        "target_intensity": 2,
+        "prompt_zh": "边笑边尖叫"
+      }
+    }
+  ]
+}
