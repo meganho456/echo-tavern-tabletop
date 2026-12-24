@@ -21,6 +21,14 @@
 ## How the app listens
 The phone runs the clean-room SER engine — **https://github.com/meganho456/echo-tavern-ser** (v0.2.0: emotion2vec+ backend + hybrid prosody fusion, 10 tones × 3 intensities). Live mic demo: https://meganho456.github.io/echo-tavern/mic-test.html — audio is analysed on-device, nothing is uploaded. The detected tone+intensity maps through codebook v3 to soundscape parameters (tempo/density/brightness/layers) and judges spellcasting.
 
+## Multiplayer （多人联机版）
+**[app/multiplayer.html](app/multiplayer.html)** — 每人一台手机，浏览器打开就能联机，不用装 App：
+- 房主点「创建房间」得到 **4 字母房间码**，朋友输入房间码+昵称加入（2–6 人；房主也可单人测试）。
+- 房主设备持有游戏状态并广播：碎片/士气/轮次/分数全员同步；**GM 每轮轮换**，事件卡旁白只显示在 GM 手机上，其他人看实时语气判定直播。
+- 咒语阶段由下一位玩家施法；判定在说话者设备上完成（麦克风韵律分析或手动选语气），只把语气结果发给同房间的人，录音不出设备。
+- 技术：PeerJS（WebRTC data channel + 免费云 broker），房主 id 为 `echo-tavern-<房间码>`；掉线后用同房间码+同昵称重连可恢复分数。联机不可用时页面会提示并链接回单机版 [app/index.html](app/index.html)。
+- Live: https://meganho456.github.io/echo-tavern-tabletop/app/multiplayer.html
+
 ## Roadmap to Kickstarter
 1. **Now**: print-and-play prototype (this repo) — playtest with family/friends, tune morale economy.
 2. **Next**: Unity GM-assistant app (on-device SER, soundscape mixing, card scanning optional).

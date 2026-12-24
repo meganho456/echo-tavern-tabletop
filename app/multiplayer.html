@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>回声酒馆 · 多人联机版</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#1d1430,#2b1a3e 55%,#3a2140);color:#f3e9d2;min-height:100vh;display:flex;justify-content:center}
+  .app{width:100%;max-width:420px;padding:16px 16px 32px}
+  h1{font-size:23px;text-align:center;letter-spacing:2px}
+  .sub{text-align:center;color:#cbb8e0;font-size:13px;margin:5px 0 12px;line-height:1.6}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(243,201,105,.25);border-radius:16px;padding:14px;margin-bottom:12px}
+  .hud{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:8px;gap:8px}
+  .hud b{color:#f3c969}
+  .bar{height:12px;background:rgba(255,255,255,.12);border-radius:7px;overflow:hidden}
+  .bar>div{height:100%;background:linear-gradient(90deg,#e06a6a,#f3c969,#6ad0a8);transition:width .4s}
+  button{border:none;border-radius:12px;padding:14px 10px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;width:100%}
+  button:disabled{opacity:.45}
+  .primary{background:linear-gradient(135deg,#f3c969,#e08a3c);color:#3a2140;margin-top:10px}
+  .ghost{background:rgba(255,255,255,.12);color:#f3e9d2;margin-top:10px;font-size:14px}
+  input{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(243,201,105,.4);background:rgba(0,0,0,.3);color:#f3e9d2;font-size:16px;font-family:inherit;margin-top:8px;text-align:center}
+  input.code{text-transform:uppercase;letter-spacing:6px;font-size:22px;font-weight:800}
+  .scene{font-size:54px;text-align:center;line-height:1.2}
+  .ctitle{font-size:21px;font-weight:800;text-align:center;letter-spacing:2px;margin:4px 0}
+  .narr{font-size:16px;line-height:1.8;text-align:center;padding:6px 2px}
+  .target{text-align:center;color:#f3c969;font-size:14px;margin-top:6px}
+  .coach{text-align:center;color:#cbb8e0;font-size:13px;margin-top:4px;line-height:1.7}
+  .roomcode{font-size:44px;font-weight:900;letter-spacing:10px;text-align:center;color:#f3c969;padding:6px 0}
+  .plist{list-style:none;margin:8px 0}
+  .plist li{display:flex;justify-content:space-between;padding:9px 12px;background:rgba(255,255,255,.07);border-radius:10px;margin-bottom:6px;font-size:15px}
+  .plist li.me{border:1px solid #f3c969}
+  .plist li.off{opacity:.45}
+  .plist .tag{color:#cbb8e0;font-size:12px}
+  canvas#wave{width:100%;height:70px;display:block;background:rgba(0,0,0,.25);border-radius:10px}
+  .live{text-align:center;padding:8px 0 2px}
+  .live .emoji{font-size:46px}.live .name{font-size:26px;font-weight:800;letter-spacing:4px}
+  .live .dots{color:#f3c969;letter-spacing:6px;font-size:17px}
+  .live.dim{opacity:.4}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+  .grid button{background:rgba(255,255,255,.1);color:#f3e9d2;font-size:13px;padding:10px 2px}
+  .grid button.sel{background:#f3c969;color:#3a2140}
+  .inten{display:flex;gap:8px;margin-top:8px}
+  .inten button{background:rgba(255,255,255,.1);color:#f3e9d2;font-size:14px}
+  .inten button.sel{background:#f3c969;color:#3a2140}
+  .result{text-align:center;font-size:17px;line-height:1.8;padding:8px 0}
+  .big{font-size:56px;text-align:center}
+  .err{display:none;background:rgba(184,58,58,.25);border:1px solid #e06a6a;border-radius:12px;padding:11px;font-size:13.5px;line-height:1.7;margin-bottom:12px}
+  .err a{color:#f3c969}
+  .notice{display:none;background:rgba(243,201,105,.15);border:1px solid rgba(243,201,105,.5);border-radius:12px;padding:10px;font-size:13.5px;line-height:1.7;margin-bottom:12px;text-align:center}
+  .note{font-size:12.5px;color:#a98fc4;line-height:1.75;text-align:center}
+  .note a{color:#cbb8e0}
+  .hidden{display:none}
+  #muteBtn{width:auto;padding:8px 12px;font-size:13px;background:rgba(255,255,255,.12);color:#f3e9d2}
+  .pulse{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🍺 回声酒馆 · 多人版</h1>
+  <p class="sub">每人一台手机，同一个房间<br>轮流当声音法师 GM，念得越入戏魔法越强</p>
+  <div class="err" id="errBox"></div>
+  <div class="notice" id="noticeBox"></div>
+
+  <div class="card hidden" id="hudCard">
+    <div class="hud"><span>⭐ 碎片 <b id="frag">0/5</b></span><span>第 <b id="round">1</b> 轮</span><button id="muteBtn">🔊</button></div>
+    <div class="hud"><span>队伍士气</span><b id="moraleNum">50</b></div>
+    <div class="bar"><div id="moraleBar" style="width:50%"></div></div>
+    <ul class="plist" id="scoreList" style="margin-top:10px"></ul>
+  </div>
+
+  <!-- lobby entry -->
+  <div class="card" id="scrEntry">
+    <div class="scene">🏰</div>
+    <div class="ctitle">进入酒馆</div>
+    <input id="nickInput" maxlength="12" placeholder="你的昵称（例如：小牙）">
+    <button class="primary" id="createBtn">👑 创建房间（我是房主）</button>
+    <p class="coach" style="margin-top:16px">— 或者加入朋友的房间 —</p>
+    <input id="codeInput" class="code" maxlength="4" placeholder="ABCD" autocapitalize="characters">
+    <button class="ghost" id="joinBtn">🚪 加入房间</button>
+    <p class="coach" id="entryStatus"></p>
+  </div>
+
+  <!-- lobby waiting -->
+  <div class="card hidden" id="scrLobby">
+    <p class="coach">房间码（告诉朋友，在他们手机上输入）</p>
+    <div class="roomcode" id="roomCode">----</div>
+    <ul class="plist" id="lobbyList"></ul>
+    <p class="coach" id="lobbyHint">等待冒险者加入…（2–6 人）</p>
+    <button class="primary hidden" id="startBtn">⚔️ 开始冒险</button>
+    <button class="ghost hidden" id="soloBtn">🧪 单人测试模式（就我一个）</button>
+  </div>
+
+  <!-- acting: event / spell card on actor device -->
+  <div class="card hidden" id="scrAct">
+    <p class="coach" id="actWho"></p>
+    <div class="scene" id="actEmoji">🎲</div>
+    <div class="ctitle" id="actTitle"></div>
+    <p class="narr" id="actNarr"></p>
+    <p class="target" id="actTarget"></p>
+    <p class="coach" id="actCoach"></p>
+    <button class="primary" id="listenBtn">🎙️ 开始聆听</button>
+  </div>
+
+  <!-- watching: other devices -->
+  <div class="card hidden" id="scrWatch">
+    <div class="scene pulse" id="watchEmoji">🎧</div>
+    <div class="ctitle" id="watchTitle"></div>
+    <p class="coach" id="watchWho"></p>
+    <div class="live dim" id="watchLive">
+      <div class="emoji" id="watchLiveEmoji">🎧</div>
+      <div class="name" id="watchLiveName">等待声音…</div>
+      <div class="dots" id="watchLiveDots">○○○</div>
+    </div>
+    <button class="ghost hidden" id="skipBtn">⏭️ 房主：跳过当前玩家（掉线时用）</button>
+  </div>
+
+  <!-- listening / manual (actor) -->
+  <div class="card hidden" id="scrListen">
+    <canvas id="wave" width="760" height="140"></canvas>
+    <div class="live dim" id="liveBox">
+      <div class="emoji" id="liveEmoji">🎧</div>
+      <div class="name" id="liveName">聆听中…</div>
+      <div class="dots" id="liveDots">○○○</div>
+    </div>
+    <div id="manualBox" class="hidden">
+      <p class="coach">手动模式：选刚才念出的语气和强度</p>
+      <div class="grid" id="toneGrid"></div>
+      <div class="inten" id="intenRow"></div>
+    </div>
+    <button class="primary" id="judgeBtn">✨ 念完了，判定</button>
+    <button class="ghost" id="toManual">🤫 改用手动选择</button>
+  </div>
+
+  <!-- result -->
+  <div class="card hidden" id="scrResult">
+    <div class="big" id="resEmoji">⭐</div>
+    <p class="result" id="resText"></p>
+    <button class="primary hidden" id="nextBtn">继续</button>
+    <p class="coach hidden" id="waitHost">等待房主继续…</p>
+  </div>
+
+  <!-- end -->
+  <div class="card hidden" id="scrEnd">
+    <div class="big" id="endEmoji">🏆</div>
+    <div class="ctitle" id="endTitle"></div>
+    <p class="result" id="endText"></p>
+    <ul class="plist" id="finalScores"></ul>
+    <button class="primary hidden" id="restartBtn">🔄 再来一局（房主）</button>
+    <p class="coach hidden" id="waitRestart">等待房主再来一局…</p>
+  </div>
+
+  <p class="note">🔒 隐私：语音分析全在自己设备上完成，只把判定出的语气发给同房间朋友，不上传录音。<br>
+  掉线了？刷新页面，用<b>同一个房间码 + 同一个昵称</b>重新加入即可恢复分数。<br>
+  <a href="index.html">← 单机 GM 助手版（一台手机围桌玩）</a></p>
+</div>
+
+<script>
+"use strict";
+/* ===== codebook v3: 10 tones (mirrors app/index.html) ===== */
+var TONES={
+ calm:{zh:"平静",emoji:"🌿",valence:.20,arousal:.15,tempo:60,bright:.35},
+ joy:{zh:"欢乐",emoji:"🎻",valence:.85,arousal:.70,tempo:112,bright:.80},
+ tense:{zh:"紧张",emoji:"🌑",valence:-.35,arousal:.80,tempo:96,bright:.45},
+ sad:{zh:"悲伤",emoji:"🌧️",valence:-.80,arousal:.25,tempo:52,bright:.25},
+ angry:{zh:"愤怒",emoji:"🔥",valence:-.75,arousal:.95,tempo:140,bright:.70},
+ surprise:{zh:"惊讶",emoji:"✨",valence:.30,arousal:.90,tempo:120,bright:.90},
+ fear:{zh:"恐惧",emoji:"😱",valence:-.55,arousal:.88,tempo:88,bright:.30},
+ disgust:{zh:"厌恶",emoji:"🤢",valence:-.70,arousal:.55,tempo:70,bright:.30},
+ awe:{zh:"敬畏",emoji:"🌌",valence:.45,arousal:.45,tempo:66,bright:.65},
+ humor:{zh:"幽默",emoji:"🤣",valence:.75,arousal:.55,tempo:124,bright:.85}
+};
+var COACH={calm:"轻声慢读",joy:"放开嗓子笑出来",tense:"压低声音、越念越快",sad:"放慢、带一点哽咽",angry:"吼出来！",surprise:"倒吸一口气",fear:"声音发抖、气息急促",disgust:"捏着鼻子嫌弃脸",awe:"屏住呼吸、轻声惊叹",humor:"笑着念，带吐槽感"};
+
+/* ===== 20 event cards + 10 spells (from app/index.html) ===== */
+var CARDS=[
+ {tone:"calm",emoji:"🏕️",title:"篝火夜话",narr:"「夜幕降临，冒险者们在篝火旁坐下，远处传来潺潺的溪水声，一切都很安宁。」"},
+ {tone:"calm",emoji:"🌅",title:"黎明出发",narr:"「天边泛起鱼肚白，鸟儿开始鸣叫。新的一天，慢慢来，不着急。」"},
+ {tone:"joy",emoji:"🎉",title:"胜利庆典",narr:"「我们赢啦！巨龙被打败了！今晚酒馆所有人的酒，我请客——干杯！」"},
+ {tone:"joy",emoji:"💰",title:"宝藏开箱",narr:"「箱子打开了——金币！宝石！还有一把会发光的剑！我们发财啦！」"},
+ {tone:"tense",emoji:"🏃",title:"地牢追逐",narr:"「快跑！身后的脚步声越来越近了——别回头，桥就在前面，千万别停下！」"},
+ {tone:"tense",emoji:"⏳",title:"陷阱倒计时",narr:"「墙壁在合拢……十、九、八——快想办法，机关到底在哪儿？！」"},
+ {tone:"sad",emoji:"🌧️",title:"雨夜告别",narr:"「对不起……我没能陪你走完最后这一程。答应我，替我看看明天的日出。」"},
+ {tone:"sad",emoji:"🕯️",title:"空椅子",narr:"「酒馆角落那把椅子，再也不会有人坐了。老板默默擦着杯子，一言不发。」"},
+ {tone:"angry",emoji:"🐉",title:"巨龙怒吼",narr:"「谁敢动我的宝藏？！渺小的人类，你们这是自寻死路！」"},
+ {tone:"angry",emoji:"⚔️",title:"骑士宣战",narr:"「够了！我受够了你的谎言——拔剑吧，今天必须有个了断！」"},
+ {tone:"surprise",emoji:"🎩",title:"帽子里的兔子",narr:"「等一下……帽子里钻出来的不是兔子，是一条小龙？！它还打了个嗝！」"},
+ {tone:"surprise",emoji:"🌀",title:"传送门失控",narr:"「等等，这不是我们要去的地方——天哪，我们在天上飞？！」"},
+ {tone:"fear",emoji:"🚪",title:"门后的呼吸",narr:"「它……它就在门后面！我听见它的呼吸了——别开门，求你别开门！」"},
+ {tone:"fear",emoji:"👁️",title:"黑暗中的眼睛",narr:"「别出声……黑暗里有一双眼睛，一直在看着我们……它动了！」"},
+ {tone:"disgust",emoji:"🤢",title:"沼泽怪味",narr:"「呕——这沼泽的味道……像放了三年的奶酪泡在臭水沟里，谁先走？」"},
+ {tone:"disgust",emoji:"🧪",title:"女巫的汤",narr:"「这锅汤里浮着的是什么？眼球？还有……脚趾甲？她说这是大补。」"},
+ {tone:"awe",emoji:"🏛️",title:"远古神殿",narr:"「推开石门的那一刻，所有人都屏住了呼吸——整座神殿，悬浮在星空之上。」"},
+ {tone:"awe",emoji:"🌌",title:"极光之夜",narr:"「看……天空在跳舞。绿色和紫色的光，像神明随手洒下的丝绸。」"},
+ {tone:"humor",emoji:"🗡️",title:"勇者的影子",narr:"「伟大的勇者啊，你刚才那一剑……砍中了自己的影子。影子表示很受伤。」"},
+ {tone:"humor",emoji:"🐔",title:"鸡的复仇",narr:"「你踢了村里的鸡。现在，全村的鸡都来了。祝你好运，勇者。」"}
+];
+var SPELLS=[
+ {tone:"joy",intensity:3,emoji:"☀️",title:"阳光爆发",narr:"「以酒馆之名，快乐——爆发吧！」"},
+ {tone:"calm",intensity:1,emoji:"🍃",title:"宁静结界",narr:"「风啊，轻轻地，带走所有喧嚣……」"},
+ {tone:"angry",intensity:3,emoji:"🔥",title:"怒焰冲击",narr:"「燃烧吧！把一切都烧成灰烬！」"},
+ {tone:"awe",intensity:2,emoji:"🌌",title:"星辰召唤",narr:"「群星啊，回应我的呼唤，降临于此……」"},
+ {tone:"fear",intensity:2,emoji:"👻",title:"恐惧尖啸",narr:"「听见了吗……它们来了……快逃……」"},
+ {tone:"humor",intensity:2,emoji:"🤣",title:"笑气术",narr:"「哈哈哈——停不下来啦，敌人笑到打滚！」"},
+ {tone:"sad",intensity:1,emoji:"🌧️",title:"哀雨术",narr:"「雨啊，替我哭一场吧……」"},
+ {tone:"surprise",intensity:3,emoji:"✨",title:"惊雷闪现",narr:"「什么？！看招——闪现！」"},
+ {tone:"tense",intensity:2,emoji:"🌑",title:"暗影疾行",narr:"「快、再快一点，影子跟上我……」"},
+ {tone:"disgust",intensity:2,emoji:"🤢",title:"恶臭云雾",narr:"「呕——闻闻这个味道，退散吧！」"}
+];
+
+function clamp(x,lo,hi){return Math.min(hi,Math.max(lo,x));}
+function sigmoid(z){return 1/(1+Math.exp(-clamp(z,-30,30)));}
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ===== prosody classifier (port of app/index.html) ===== */
+function estimatePitch(x,sr){
+  var n=x.length,mean=0,i,lag;
+  for(i=0;i<n;i++)mean+=x[i]; mean/=n;
+  var energy=0;
+  for(i=0;i<n;i++){var d=x[i]-mean;energy+=d*d;}
+  if(Math.sqrt(energy/n)<1e-4)return 0;
+  var lo=Math.floor(sr/500),hi=Math.min(Math.floor(sr/60),n-1),bestLag=-1,best=-1e9;
+  for(lag=lo;lag<=hi;lag++){
+    var s=0; for(i=0;i+lag<n;i++)s+=(x[i]-mean)*(x[i+lag]-mean);
+    var c=s/energy; if(c>best){best=c;bestLag=lag;}
+  }
+  return (bestLag>0&&best>=0.3)?sr/bestLag:0;
+}
+function analyseBuffer(x,sr,centroid){
+  var n=x.length,i,sumSq=0;
+  for(i=0;i<n;i++)sumSq+=x[i]*x[i];
+  var rms=Math.sqrt(sumSq/n),rmsDb=20*Math.log10(rms+1e-12);
+  var frame=Math.max(1,Math.floor(sr/50)),nf=Math.max(1,Math.floor(n/frame)),fr=[],f,j;
+  for(f=0;f<nf;f++){var s=0;for(j=0;j<frame;j++){var v=x[f*frame+j];s+=v*v;}fr.push(Math.sqrt(s/frame));}
+  var fMax=Math.max.apply(null,fr),gate=Math.max(.01,.1*fMax),voiced=0,fMean=0;
+  for(f=0;f<nf;f++){if(fr[f]>gate)voiced++;fMean+=fr[f];} fMean/=nf;
+  var fVar=0; for(f=0;f<nf;f++)fVar+=(fr[f]-fMean)*(fr[f]-fMean);
+  var pitch=estimatePitch(x.subarray(Math.max(0,n-4096)),sr);
+  var loud=sigmoid((rmsDb+28)/6),pitchN=pitch?sigmoid((pitch-160)/60):.4;
+  var bright=sigmoid((centroid-1100)/550),dyn=sigmoid((Math.sqrt(fVar/nf)/(fMean+1e-12)-.55)/.25);
+  var arousal=clamp(.38*loud+.24*pitchN+.20*bright+.18*dyn,0,1);
+  var harsh=sigmoid((centroid-2200)/500)*loud,darkQuiet=(1-bright)*(1-loud);
+  var valence=clamp(.55*(bright-.5)+.35*(voiced/nf-.5)-.9*harsh-.3*darkQuiet+.55*(pitchN-.5),-1,1);
+  var best=null,bestScore=1e9;
+  for(var t in TONES){var dv=valence-TONES[t].valence,da=arousal-TONES[t].arousal;var dist=dv*dv+1.4*da*da;if(dist<bestScore){bestScore=dist;best=t;}}
+  return{tone:best,intensity:arousal<.38?1:(arousal<.68?2:3),valence:valence,arousal:arousal,rmsDb:rmsDb};
+}
+
+/* ===== generative soundscape (each device) ===== */
+var audioCtx=null;
+var music={timer:null,step:0,muted:false,tempo:60,bright:.35,valence:.2};
+function ensureAudio(){
+  if(audioCtx)return true;
+  try{var AC=window.AudioContext||window.webkitAudioContext;audioCtx=new AC();return true;}
+  catch(e){return false;}
+}
+function playNote(freq,bright,gain){
+  if(!audioCtx)return;
+  try{
+    var osc=audioCtx.createOscillator(),fil=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
+    osc.type="triangle";osc.frequency.value=freq;
+    fil.type="lowpass";fil.frequency.value=400+bright*2600;
+    var t=audioCtx.currentTime;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.03);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.9);
+    osc.connect(fil);fil.connect(g);g.connect(audioCtx.destination);
+    osc.start(t);osc.stop(t+1);
+  }catch(e){}
+}
+function musicStep(){
+  if(music.muted||!audioCtx)return;
+  var scale=music.valence<-.2?[0,3,5,7,10,12,15]:[0,2,4,7,9,12,14];
+  var base=music.valence<-.5?174.61:220;
+  if(Math.random()<.75){var deg=scale[Math.floor(Math.random()*scale.length)];playNote(base*Math.pow(2,deg/12),music.bright,.06);}
+  if(music.step%4===0)playNote(base/2,music.bright*.6,.05);
+  music.step++;
+  music.timer=setTimeout(musicStep,60000/music.tempo/2);
+}
+function setMusic(tone,intensity){
+  if(!TONES[tone])return;
+  var t=TONES[tone];
+  music.tempo=clamp(t.tempo+((intensity||2)-2)*12,40,160);
+  music.bright=t.bright;music.valence=t.valence;
+}
+function startMusic(){if(ensureAudio()&&!music.muted&&!music.timer)musicStep();}
+
+/* ============================================================
+   Multiplayer protocol (PeerJS / WebRTC data channels)
+   Host id: "echo-tavern-<CODE>"  (CODE = 4 letters)
+   client -> host : {t:"join",name} | {t:"verdict",phase,round,tone,intensity}
+                    {t:"live",tone,intensity}   (throttled ~2/s, actor only)
+   host -> client : {t:"welcome",you,state} | {t:"state",state}
+                    {t:"live",from,tone,intensity} | {t:"notice",text}
+                    {t:"reject",text}
+   Host is authoritative: only host mutates game state.
+   ============================================================ */
+var me={id:null,name:"",isHost:false};
+var peer=null,hostConn=null,conns={}; /* host: peerId -> DataConnection */
+var G=null; /* game state (host owns; clients mirror) */
+var deck=[]; /* host only */
+
+function newState(){
+  return{phase:"lobby",players:[],fragments:0,morale:50,round:1,
+    gmIndex:0,actorId:null,card:null,spell:null,lastResult:null,next:null,win:null};
+}
+function playerById(id){for(var i=0;i<G.players.length;i++)if(G.players[i].id===id)return G.players[i];return null;}
+function actorName(){var p=G&&playerById(G.actorId);return p?p.name:"?";}
+
+function showError(m){var b=$("errBox");b.innerHTML=m;b.style.display="block";}
+function hideError(){$("errBox").style.display="none";}
+var noticeTimer=null;
+function showNotice(m){
+  var b=$("noticeBox");b.textContent=m;b.style.display="block";
+  clearTimeout(noticeTimer);noticeTimer=setTimeout(function(){b.style.display="none";},4500);
+}
+function peerUnavailable(){
+  showError("😢 联机组件没加载成功（网络或 CDN 不可达）。可以先玩<a href=\"index.html\">单机 GM 助手版</a>，一台手机围桌也能玩；或换个网络刷新重试。");
+  $("createBtn").disabled=true;$("joinBtn").disabled=true;
+}
+
+/* ---------- host side ---------- */
+function makeCode(){
+  var letters="ABCDEFGHJKMNPQRSTUVWXYZ",c="";
+  for(var i=0;i<4;i++)c+=letters[Math.floor(Math.random()*letters.length)];
+  return c;
+}
+var hostRetries=0;
+function createRoom(){
+  if(typeof Peer==="undefined"){peerUnavailable();return;}
+  me.name=($("nickInput").value.trim()||"房主").slice(0,12);
+  me.isHost=true;G=newState();
+  var code=makeCode();
+  $("entryStatus").textContent="正在创建房间…";
+  peer=new Peer("echo-tavern-"+code);
+  peer.on("open",function(id){
+    me.id=id;hostRetries=0;
+    G.players=[{id:id,name:me.name,score:0,connected:true,host:true}];
+    $("roomCode").textContent=code;
+    hideError();render();
+  });
+  peer.on("connection",function(conn){
+    conn.on("open",function(){conns[conn.peer]=conn;});
+    conn.on("data",function(msg){hostOnMessage(conn,msg);});
+    conn.on("close",function(){hostOnLeave(conn.peer);});
+    conn.on("error",function(){hostOnLeave(conn.peer);});
+  });
+  peer.on("error",function(err){
+    if(err.type==="unavailable-id"&&hostRetries<5){hostRetries++;try{peer.destroy();}catch(e){}createRoom();return;}
+    showError("😢 创建房间失败（"+esc(err.type||"network")+"）。联机服务可能暂时不可达，可以先玩<a href=\"index.html\">单机版</a>，或稍后重试。");
+    $("entryStatus").textContent="";
+  });
+}
+function broadcast(msg,exceptId){
+  for(var pid in conns){
+    if(pid===exceptId)continue;
+    try{conns[pid].send(msg);}catch(e){}
+  }
+}
+function broadcastState(){broadcast({t:"state",state:G});render();}
+function hostNotice(text){broadcast({t:"notice",text:text});showNotice(text);}
+function hostOnMessage(conn,msg){
+  if(!msg||!msg.t)return;
+  if(msg.t==="join"){
+    var name=String(msg.name||"冒险者").slice(0,12);
+    /* reconnect: same nickname + disconnected -> restore identity/score */
+    var existing=null;
+    for(var i=0;i<G.players.length;i++)
+      if(G.players[i].name===name&&!G.players[i].connected)existing=G.players[i];
+    if(existing){
+      existing.id=conn.peer;existing.connected=true;
+      if(G.actorId&&!playerById(G.actorId))G.actorId=conn.peer;
+      conn.send({t:"welcome",you:conn.peer,state:G});
+      hostNotice("🔁 "+name+" 重新加入了酒馆");
+    }else{
+      var active=G.players.filter(function(p){return p.connected;}).length;
+      if(active>=6){conn.send({t:"reject",text:"房间满了（最多 6 人）"});return;}
+      G.players.push({id:conn.peer,name:name,score:0,connected:true,host:false});
+      conn.send({t:"welcome",you:conn.peer,state:G});
+      hostNotice("🍺 "+name+" 加入了酒馆");
+    }
+    broadcastState();
+  }
+  else if(msg.t==="live"){
+    if(conn.peer===G.actorId&&(G.phase==="event"||G.phase==="spell"))
+      broadcast({t:"live",from:conn.peer,tone:msg.tone,intensity:msg.intensity},conn.peer);
+  }
+  else if(msg.t==="verdict"){
+    if(conn.peer===G.actorId&&msg.phase===G.phase&&msg.round===G.round)
+      applyVerdict(msg.tone,msg.intensity);
+  }
+}
+function hostOnLeave(peerId){
+  delete conns[peerId];
+  var p=playerById(peerId);
+  if(p&&p.connected){
+    p.connected=false;
+    hostNotice("👋 "+p.name+" 掉线了（用同房间码+同昵称可重连）");
+    broadcastState();
+  }
+}
+
+/* ---------- host game logic ---------- */
+function startGame(){
+  G.fragments=0;G.morale=50;G.round=1;G.gmIndex=0;G.win=null;G.lastResult=null;
+  G.players.forEach(function(p){p.score=0;});
+  deck=shuffle(CARDS.slice());
+  drawCard();
+}
+function connectedPlayers(){return G.players.filter(function(p){return p.connected;});}
+function drawCard(){
+  if(!deck.length)deck=shuffle(CARDS.slice());
+  G.card=deck.pop();G.spell=null;G.phase="event";G.next=null;
+  var act=connectedPlayers();
+  G.gmIndex=G.gmIndex%Math.max(1,act.length);
+  G.actorId=act.length?act[G.gmIndex].id:me.id;
+  broadcastState();
+}
+function drawSpell(){
+  G.spell=SPELLS[Math.floor(Math.random()*SPELLS.length)];
+  G.phase="spell";G.next=null;
+  var act=connectedPlayers();
+  var gmPos=0;
+  act.forEach(function(p,i){if(p.id===G.actorId)gmPos=i;});
+  G.actorId=act.length?act[(gmPos+1)%act.length].id:me.id;
+  broadcastState();
+}
+function checkEnd(){
+  if(G.fragments>=5){G.phase="end";G.win=true;broadcastState();return true;}
+  if(G.morale<=0){G.morale=0;G.phase="end";G.win=false;broadcastState();return true;}
+  return false;
+}
+function applyVerdict(tone,intensity){
+  var actor=playerById(G.actorId),got=TONES[tone];
+  if(!actor||!got)return;
+  if(G.phase==="event"){
+    var target=G.card.tone,tt=TONES[target];
+    if(tone===target){
+      G.fragments++;G.morale=clamp(G.morale+8,0,100);actor.score+=10;
+      G.lastResult={emoji:"⭐",text:esc(actor.name)+" 语气对了！听见的是 "+got.emoji+" "+got.zh+"。<br>回声碎片现身（"+G.fragments+"/5），士气 +8，"+esc(actor.name)+" +10 分。"};
+    }else{
+      var dv=got.valence-tt.valence,da=got.arousal-tt.arousal,dist=Math.sqrt(dv*dv+da*da);
+      if(dist<0.45){
+        G.morale=clamp(G.morale+3,0,100);actor.score+=4;
+        G.lastResult={emoji:"🌤️",text:"很接近！"+esc(actor.name)+" 念出 "+got.emoji+" "+got.zh+"，目标是 "+tt.emoji+" "+tt.zh+"。<br>碎片晃了晃没出来，士气 +3，+4 分。"};
+      }else{
+        G.morale=clamp(G.morale-8,0,100);
+        G.lastResult={emoji:"🌫️",text:"酒馆没听懂……"+esc(actor.name)+" 念出 "+got.emoji+" "+got.zh+"，目标是 "+tt.emoji+" "+tt.zh+"。<br>士气 −8。提示："+COACH[target]+"。"};
+      }
+    }
+    G.next="spell";
+  }else if(G.phase==="spell"){
+    var s=G.spell,st=TONES[s.tone];
+    var toneOk=tone===s.tone,intenOk=Math.abs(intensity-s.intensity)<=1;
+    if(toneOk&&intenOk){
+      var exact=intensity===s.intensity;
+      G.morale=clamp(G.morale+(exact?12:10),0,100);actor.score+=exact?10:8;
+      G.lastResult={emoji:"🪄",text:esc(actor.name)+" 咒语成功！"+got.emoji+" "+got.zh+" 强度 "+intensity+(exact?"，完美命中":"，在容错内")+"。<br>士气 +"+(exact?12:10)+"，+"+(exact?10:8)+" 分。"};
+    }else{
+      G.morale=clamp(G.morale-6,0,100);
+      G.lastResult={emoji:"💨",text:esc(actor.name)+" 的咒语散了……需要 "+st.emoji+" "+st.zh+" 强度 "+s.intensity+"，听见 "+got.emoji+" "+got.zh+" 强度 "+intensity+"。<br>士气 −6。提示："+COACH[s.tone]+"。"};
+    }
+    G.next="round";
+  }else return;
+  G.phase="result";
+  if(checkEnd())return;
+  broadcastState();
+}
+function hostContinue(){
+  if(!me.isHost||G.phase!=="result")return;
+  if(G.next==="spell")drawSpell();
+  else{G.round++;G.gmIndex++;drawCard();}
+}
+function hostSkip(){
+  if(!me.isHost)return;
+  if(G.phase==="event"){G.lastResult={emoji:"⏭️",text:"房主跳过了这一幕。"};G.next="spell";G.phase="result";broadcastState();}
+  else if(G.phase==="spell"){G.lastResult={emoji:"⏭️",text:"房主跳过了咒语。"};G.next="round";G.phase="result";broadcastState();}
+}
+
+/* ---------- client side ---------- */
+function joinRoom(){
+  if(typeof Peer==="undefined"){peerUnavailable();return;}
+  me.name=($("nickInput").value.trim()||"冒险者").slice(0,12);
+  var code=$("codeInput").value.trim().toUpperCase();
+  if(code.length!==4){showError("房间码是 4 个字母，看看房主手机上显示的。");return;}
+  me.isHost=false;
+  $("entryStatus").textContent="正在加入房间 "+code+"…";
+  peer=new Peer();
+  peer.on("open",function(id){
+    me.id=id;
+    hostConn=peer.connect("echo-tavern-"+code,{reliable:true});
+    var joined=false;
+    hostConn.on("open",function(){hostConn.send({t:"join",name:me.name});});
+    hostConn.on("data",function(msg){
+      if(!msg||!msg.t)return;
+      if(msg.t==="welcome"){joined=true;G=msg.state;$("roomCode").textContent=code;hideError();render();}
+      else if(msg.t==="state"){G=msg.state;render();}
+      else if(msg.t==="live"){onLive(msg.tone,msg.intensity);}
+      else if(msg.t==="notice"){showNotice(msg.text);}
+      else if(msg.t==="reject"){showError("🚪 "+esc(msg.text));$("entryStatus").textContent="";}
+    });
+    hostConn.on("close",function(){
+      if(joined)showError("📴 和房主的连接断了。刷新页面，用同一个房间码 + 同一个昵称重新加入即可恢复。");
+    });
+    setTimeout(function(){
+      if(!joined)$("entryStatus").textContent="还没连上…确认房间码没错、房主页面开着，再试一次。";
+    },8000);
+  });
+  peer.on("error",function(err){
+    if(err.type==="peer-unavailable")
+      showError("🚪 找不到这个房间——房间码对吗？房主创建房间了吗？");
+    else
+      showError("😢 联机失败（"+esc(err.type||"network")+"）。可以先玩<a href=\"index.html\">单机版</a>，或换个网络重试。");
+    $("entryStatus").textContent="";
+  });
+}
+function sendToHost(msg){
+  if(me.isHost){ /* host acting: apply locally */
+    if(msg.t==="verdict")applyVerdict(msg.tone,msg.intensity);
+    else if(msg.t==="live")broadcast({t:"live",from:me.id,tone:msg.tone,intensity:msg.intensity});
+  }else if(hostConn&&hostConn.open){
+    hostConn.send(msg);
+  }
+}
+
+/* ---------- rendering ---------- */
+var screens=["scrEntry","scrLobby","scrAct","scrWatch","scrListen","scrResult","scrEnd"];
+function show(id){screens.forEach(function(s){$(s).classList.toggle("hidden",s!==id);});}
+function playerListHTML(withScore){
+  return G.players.map(function(p){
+    var tags=[];
+    if(p.host)tags.push("房主");
+    if(G.phase!=="lobby"&&p.id===G.actorId)tags.push(G.phase==="spell"?"施法中":"GM");
+    if(!p.connected)tags.push("掉线");
+    return "<li class=\""+(p.id===me.id?"me ":"")+(p.connected?"":"off")+"\"><span>"+esc(p.name)+
+      (tags.length?" <span class=\"tag\">"+tags.join(" · ")+"</span>":"")+"</span>"+
+      (withScore?"<b>"+p.score+" 分</b>":"<span>🍺</span>")+"</li>";
+  }).join("");
+}
+var listening=false; /* local actor is in listen screen; don't let render yank it away mid-read */
+function render(){
+  if(!G)return;
+  $("hudCard").classList.toggle("hidden",G.phase==="lobby");
+  $("frag").textContent=G.fragments+"/5";
+  $("round").textContent=G.round;
+  $("moraleNum").textContent=G.morale;
+  $("moraleBar").style.width=clamp(G.morale,0,100)+"%";
+  $("scoreList").innerHTML=playerListHTML(true);
+
+  if(G.phase==="lobby"){
+    show("scrLobby");
+    $("lobbyList").innerHTML=playerListHTML(false);
+    var n=G.players.filter(function(p){return p.connected;}).length;
+    $("lobbyHint").textContent=me.isHost
+      ?(n>=2?"人齐了就可以开始（"+n+" 人）":"等待冒险者加入…把房间码告诉朋友（2–6 人）")
+      :"已加入！等待房主开始…（当前 "+n+" 人）";
+    $("startBtn").classList.toggle("hidden",!(me.isHost&&n>=2));
+    $("soloBtn").classList.toggle("hidden",!(me.isHost&&n===1));
+    return;
+  }
+  if(listening&&(G.phase==="event"||G.phase==="spell")&&G.actorId===me.id)return; /* stay */
+  listening=false;
+
+  if(G.phase==="event"||G.phase==="spell"){
+    var isEvent=G.phase==="event";
+    var item=isEvent?G.card:G.spell;
+    setMusic(item.tone,isEvent?2:item.intensity);startMusic();
+    if(G.actorId===me.id){
+      $("actWho").textContent=isEvent?"🎭 你是本轮 GM，入戏念出旁白":"🪄 轮到你施法，念出咒语";
+      $("actEmoji").textContent=item.emoji;
+      $("actTitle").textContent=(isEvent?"":"咒语：")+item.title;
+      $("actNarr").textContent=item.narr;
+      var t=TONES[item.tone];
+      $("actTarget").textContent=isEvent
+        ?"目标语气："+t.emoji+" "+t.zh
+        :"需要："+t.emoji+" "+t.zh+" · 强度 "+"●".repeat(item.intensity)+"○".repeat(3-item.intensity);
+      $("actCoach").textContent="提示："+COACH[item.tone]+(isEvent?"":"（强度差一档也算过）");
+      $("listenBtn").textContent=isEvent?"🎙️ 开始聆听（念旁白）":"🎙️ 开始聆听（念咒语）";
+      show("scrAct");
+    }else{
+      $("watchEmoji").textContent=item.emoji;
+      $("watchTitle").textContent=item.title;
+      $("watchWho").textContent=isEvent
+        ?"🎭 "+actorName()+" 正在念旁白…听听是什么语气"
+        :"🪄 "+actorName()+" 正在念咒语…";
+      $("watchLive").classList.add("dim");
+      $("watchLiveEmoji").textContent="🎧";
+      $("watchLiveName").textContent="等待声音…";
+      $("watchLiveDots").textContent="○○○";
+      $("skipBtn").classList.toggle("hidden",!me.isHost);
+      show("scrWatch");
+    }
+    return;
+  }
+  if(G.phase==="result"){
+    $("resEmoji").textContent=G.lastResult?G.lastResult.emoji:"⭐";
+    $("resText").innerHTML=G.lastResult?G.lastResult.text:"";
+    $("nextBtn").classList.toggle("hidden",!me.isHost);
+    $("waitHost").classList.toggle("hidden",me.isHost);
+    show("scrResult");
+    return;
+  }
+  if(G.phase==="end"){
+    stopMic();
+    $("endEmoji").textContent=G.win?"🏆":"🌑";
+    $("endTitle").textContent=G.win?"回声集齐，酒馆重光！":"士气耗尽，冒险暂停";
+    var sorted=G.players.slice().sort(function(a,b){return b.score-a.score;});
+    $("endText").innerHTML=(G.win?"5 块回声碎片在酒馆上空拼成完整的歌。":"碎片还在等你们，喝杯热饮，下次再战。")+
+      "<br>共 "+G.round+" 轮 · 最终士气 "+G.morale+
+      (sorted.length?"<br>🏅 本局最佳声音法师：<b>"+esc(sorted[0].name)+"</b>（"+sorted[0].score+" 分）":"");
+    $("finalScores").innerHTML=sorted.map(function(p){
+      return "<li class=\""+(p.id===me.id?"me":"")+"\"><span>"+esc(p.name)+"</span><b>"+p.score+" 分</b></li>";
+    }).join("");
+    $("restartBtn").classList.toggle("hidden",!me.isHost);
+    $("waitRestart").classList.toggle("hidden",me.isHost);
+    show("scrEnd");
+  }
+}
+function onLive(tone,intensity){
+  if(!TONES[tone])return;
+  var t=TONES[tone];
+  $("watchLive").classList.remove("dim");
+  $("watchLiveEmoji").textContent=t.emoji;
+  $("watchLiveName").textContent=t.zh;
+  $("watchLiveDots").textContent="●".repeat(intensity)+"○".repeat(3-intensity);
+  setMusic(tone,intensity);startMusic();
+}
+
+/* ---------- actor listening (mic / manual) ---------- */
+var mic={stream:null,analyser:null,timer:null,raf:null,samples:[],manual:false,
+  manualTone:null,manualIntensity:2,smoothV:null,smoothA:null,lastLive:0,lastLiveKey:""};
+function centroidOf(an,sr){
+  var bins=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(bins);
+  var binHz=sr/an.fftSize,num=0,den=0;
+  for(var i=1;i<bins.length;i++){var f=i*binHz;if(f>8000)break;var m=Math.pow(10,bins[i]/20);num+=f*m;den+=m;}
+  return den>0?num/den:0;
+}
+function drawWave(){
+  var cv=$("wave"),g=cv.getContext("2d"),W=cv.width,H=cv.height;
+  g.clearRect(0,0,W,H);g.strokeStyle="rgba(243,201,105,.35)";
+  g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+  if(mic.analyser){
+    var d=new Float32Array(mic.analyser.fftSize);mic.analyser.getFloatTimeDomainData(d);
+    g.strokeStyle="#f3c969";g.lineWidth=2.5;g.beginPath();
+    var step=Math.ceil(d.length/W);
+    for(var px=0;px<W;px++){var y=H/2-clamp(d[px*step]||0,-1,1)*(H/2-6);px===0?g.moveTo(px,y):g.lineTo(px,y);}
+    g.stroke();
+    mic.raf=requestAnimationFrame(drawWave);
+  }
+}
+function tick(){
+  if(!mic.analyser)return;
+  var sr=audioCtx.sampleRate,buf=new Float32Array(mic.analyser.fftSize);
+  mic.analyser.getFloatTimeDomainData(buf);
+  var r=analyseBuffer(buf,sr,centroidOf(mic.analyser,sr));
+  if(r.rmsDb<-52){$("liveBox").classList.add("dim");return;}
+  if(mic.smoothV===null){mic.smoothV=r.valence;mic.smoothA=r.arousal;}
+  else{mic.smoothV+=.45*(r.valence-mic.smoothV);mic.smoothA+=.45*(r.arousal-mic.smoothA);}
+  var best=null,bs=1e9;
+  for(var t in TONES){var dv=mic.smoothV-TONES[t].valence,da=mic.smoothA-TONES[t].arousal;var dist=dv*dv+1.4*da*da;if(dist<bs){bs=dist;best=t;}}
+  var inten=mic.smoothA<.38?1:(mic.smoothA<.68?2:3);
+  mic.samples.push({tone:best,intensity:inten});
+  var tt=TONES[best];
+  $("liveBox").classList.remove("dim");
+  $("liveEmoji").textContent=tt.emoji;$("liveName").textContent=tt.zh;
+  $("liveDots").textContent="●".repeat(inten)+"○".repeat(3-inten);
+  setMusic(best,inten);
+  /* stream live tone to watchers, throttled */
+  var now=Date.now(),key=best+"/"+inten;
+  if(now-mic.lastLive>=500&&key!==mic.lastLiveKey){
+    mic.lastLive=now;mic.lastLiveKey=key;
+    sendToHost({t:"live",tone:best,intensity:inten});
+  }
+}
+function startListen(){
+  hideError();listening=true;
+  mic.samples=[];mic.smoothV=mic.smoothA=null;mic.manualTone=null;mic.lastLiveKey="";
+  document.querySelectorAll("#toneGrid button").forEach(function(b){b.classList.remove("sel");});
+  show("scrListen");startMusic();
+  if(mic.manual){enterManual();return;}
+  $("manualBox").classList.add("hidden");$("toManual").classList.remove("hidden");
+  $("liveEmoji").textContent="🎧";$("liveName").textContent="聆听中…";$("liveDots").textContent="○○○";
+  if(mic.analyser)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    showError("这个环境不支持麦克风，已切换手动模式。");enterManual();return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}})
+  .then(function(stream){
+    ensureAudio();mic.stream=stream;
+    var src=audioCtx.createMediaStreamSource(stream);
+    mic.analyser=audioCtx.createAnalyser();
+    mic.analyser.fftSize=8192;mic.analyser.smoothingTimeConstant=.55;
+    src.connect(mic.analyser);
+    drawWave();mic.timer=setInterval(tick,250);startMusic();
+  }).catch(function(err){
+    showError("🎙️ 麦克风没打开（"+(err&&err.name?err.name:"未知")+"），已切换手动模式，游戏照常玩。");
+    enterManual();
+  });
+}
+function stopMic(){
+  if(mic.timer)clearInterval(mic.timer);
+  if(mic.raf)cancelAnimationFrame(mic.raf);
+  if(mic.stream)mic.stream.getTracks().forEach(function(t){t.stop();});
+  mic.stream=null;mic.analyser=null;mic.timer=null;
+}
+function enterManual(){
+  mic.manual=true;
+  $("manualBox").classList.remove("hidden");$("toManual").classList.add("hidden");
+  $("liveEmoji").textContent="🤫";$("liveName").textContent="手动选择";$("liveDots").textContent="";
+  $("liveBox").classList.remove("dim");
+}
+function judge(){
+  var v=null;
+  if(mic.manual||!mic.samples.length){
+    if(mic.manual&&mic.manualTone)v={tone:mic.manualTone,intensity:mic.manualIntensity};
+  }else{
+    var counts={},intenSum=0;
+    mic.samples.forEach(function(s){counts[s.tone]=(counts[s.tone]||0)+1;intenSum+=s.intensity;});
+    var best=null;
+    for(var t in counts)if(!best||counts[t]>counts[best])best=t;
+    v={tone:best,intensity:clamp(Math.round(intenSum/mic.samples.length),1,3)};
+  }
+  if(!v){showError(mic.manual?"先选一个语气再判定。":"还没听见声音——大声念出来，或改用手动选择。");return;}
+  hideError();listening=false;
+  sendToHost({t:"verdict",phase:G.phase,round:G.round,tone:v.tone,intensity:v.intensity});
+  if(!me.isHost)showNotice("✨ 已判定，等待结果…");
+}
+
+/* ---------- wiring ---------- */
+var grid=$("toneGrid");
+Object.keys(TONES).forEach(function(k){
+  var b=document.createElement("button");b.textContent=TONES[k].emoji+" "+TONES[k].zh;
+  b.onclick=function(){
+    mic.manualTone=k;
+    grid.querySelectorAll("button").forEach(function(o){o.classList.remove("sel");});
+    b.classList.add("sel");setMusic(k,mic.manualIntensity);startMusic();
+    $("liveEmoji").textContent=TONES[k].emoji;$("liveName").textContent=TONES[k].zh;
+    $("liveDots").textContent="●".repeat(mic.manualIntensity)+"○".repeat(3-mic.manualIntensity);
+    sendToHost({t:"live",tone:k,intensity:mic.manualIntensity});
+  };
+  grid.appendChild(b);
+});
+var intenRow=$("intenRow");
+[1,2,3].forEach(function(n){
+  var b=document.createElement("button");b.textContent="强度 "+"●".repeat(n);
+  if(n===2)b.classList.add("sel");
+  b.onclick=function(){mic.manualIntensity=n;intenRow.querySelectorAll("button").forEach(function(o){o.classList.remove("sel");});b.classList.add("sel");
+    if(mic.manualTone){$("liveDots").textContent="●".repeat(n)+"○".repeat(3-n);
+      sendToHost({t:"live",tone:mic.manualTone,intensity:n});}};
+  intenRow.appendChild(b);
+});
+$("createBtn").onclick=createRoom;
+$("joinBtn").onclick=joinRoom;
+$("startBtn").onclick=function(){if(me.isHost)startGame();};
+$("soloBtn").onclick=function(){if(me.isHost)startGame();};
+$("listenBtn").onclick=startListen;
+$("judgeBtn").onclick=judge;
+$("toManual").onclick=enterManual;
+$("nextBtn").onclick=hostContinue;
+$("skipBtn").onclick=hostSkip;
+$("restartBtn").onclick=function(){if(me.isHost)startGame();};
+$("muteBtn").onclick=function(){
+  music.muted=!music.muted;this.textContent=music.muted?"🔇":"🔊";
+  if(music.muted&&music.timer){clearTimeout(music.timer);music.timer=null;}
+  if(!music.muted)startMusic();
+};
+if(typeof Peer==="undefined")peerUnavailable();
+</script>
+</body>
+</html>
