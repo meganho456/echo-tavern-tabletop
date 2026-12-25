@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>回声酒馆 · 桌游 GM 助手</title>
+<title>Echo Tavern · Tabletop GM Assistant</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#1d1430,#2b1a3e 55%,#3a2140);color:#f3e9d2;min-height:100vh;display:flex;justify-content:center}
@@ -43,30 +43,32 @@
   .err{display:none;background:rgba(184,58,58,.25);border:1px solid #e06a6a;border-radius:12px;padding:11px;font-size:13.5px;line-height:1.7;margin-bottom:12px}
   .note{font-size:12.5px;color:#a98fc4;line-height:1.75;text-align:center}
   .hidden{display:none}
+  #langToggle{position:fixed;top:10px;right:10px;z-index:99;width:auto;padding:6px 12px;font-size:13px;background:rgba(255,255,255,.12);color:#f3c969;border:1px solid rgba(243,201,105,.4);border-radius:99px}
   #muteBtn{width:auto;padding:8px 12px;font-size:13px;background:rgba(255,255,255,.12);color:#f3e9d2}
 </style>
 </head>
 <body>
+<button id="langToggle" onclick="toggleLang()">EN | 中文</button>
 <div class="app">
-  <h1>🍺 回声酒馆</h1>
-  <p class="sub">桌游 GM 助手 · 手机放桌子中央<br>GM 念旁白，酒馆听你的语气</p>
+  <h1 data-i18n="h1">🍺 Echo Tavern</h1>
+  <p class="sub" data-i18n-html="sub">Tabletop GM assistant · put the phone in the middle of the table<br>The GM reads the narration; the tavern listens to your tone</p>
   <div class="err" id="errBox"></div>
 
   <div class="card" id="hudCard">
-    <div class="hud"><span>⭐ 回声碎片 <b id="frag">0/5</b></span><span>第 <b id="round">1</b> 轮</span><button id="muteBtn">🔊</button></div>
-    <div class="hud"><span>队伍士气</span><b id="moraleNum">50</b></div>
+    <div class="hud"><span><span data-i18n="fragments">⭐ Echo Fragments</span> <b id="frag">0/5</b></span><b id="roundWrap">Round 1</b><button id="muteBtn">🔊</button></div>
+    <div class="hud"><span data-i18n="morale">Party Morale</span><b id="moraleNum">50</b></div>
     <div class="bar"><div id="moraleBar" style="width:50%"></div></div>
   </div>
 
   <!-- setup -->
   <div class="card" id="scrSetup">
     <div class="scene">🗺️</div>
-    <div class="ctitle">任务：集齐 5 块回声碎片</div>
-    <p class="narr">每轮抽一张事件卡，GM 入戏念出旁白——语气对了，碎片现身；念完再施放一个咒语（指定语气+强度）。士气归零，冒险结束。</p>
-    <p class="coach">几位冒险者围桌？</p>
+    <div class="ctitle" data-i18n="questTitle">Quest: Collect 5 Echo Fragments</div>
+    <p class="narr" data-i18n="questText">Each round, draw an event card and the GM reads the narration in character — get the tone right and a fragment appears; then cast a spell (a set tone + intensity). If morale hits zero, the adventure ends.</p>
+    <p class="coach" data-i18n="howMany">How many adventurers around the table?</p>
     <div class="players" id="players"></div>
-    <button class="primary" id="startQuest">⚔️ 开始冒险</button>
-    <button class="ghost" id="manualToggle0">🤫 安静模式（不用麦克风，手动选语气）</button>
+    <button class="primary" id="startQuest" data-i18n="startQuest">⚔️ Start the Adventure</button>
+    <button class="ghost" id="manualToggle0">🤫 Quiet mode (no microphone, pick the tone manually)</button>
   </div>
 
   <!-- event card -->
@@ -76,7 +78,7 @@
     <p class="narr" id="cardNarr"></p>
     <p class="target" id="cardTarget"></p>
     <p class="coach" id="cardCoach"></p>
-    <button class="primary" id="listenEvent">🎙️ 开始聆听（GM 念旁白）</button>
+    <button class="primary" id="listenEvent" data-i18n="listenEvent">🎙️ Start Listening (GM reads the narration)</button>
   </div>
 
   <!-- spell -->
@@ -85,8 +87,8 @@
     <div class="ctitle" id="spellTitle"></div>
     <p class="narr" id="spellNarr"></p>
     <p class="target" id="spellTarget"></p>
-    <p class="coach">一位玩家念咒语，语气和强度都要对（强度差一档也算过）</p>
-    <button class="primary" id="listenSpell">🎙️ 开始聆听（念咒语）</button>
+    <p class="coach" data-i18n="spellCoach">One player casts the spell — tone and intensity must both match (intensity off by one still counts)</p>
+    <button class="primary" id="listenSpell" data-i18n="listenSpell">🎙️ Start Listening (cast the spell)</button>
   </div>
 
   <!-- listening / manual -->
@@ -94,23 +96,23 @@
     <canvas id="wave" width="760" height="140"></canvas>
     <div class="live dim" id="liveBox">
       <div class="emoji" id="liveEmoji">🎧</div>
-      <div class="name" id="liveName">聆听中…</div>
+      <div class="name" id="liveName">Listening…</div>
       <div class="dots" id="liveDots">○○○</div>
     </div>
     <div id="manualBox" class="hidden">
-      <p class="coach">手动模式：选刚才念出的语气和强度</p>
+      <p class="coach" data-i18n="manualCoach">Manual mode: pick the tone and intensity just performed</p>
       <div class="grid" id="toneGrid"></div>
       <div class="inten" id="intenRow"></div>
     </div>
-    <button class="primary" id="judgeBtn">✨ 念完了，判定</button>
-    <button class="ghost" id="toManual">🤫 改用手动选择</button>
+    <button class="primary" id="judgeBtn" data-i18n="judge">✨ Done — Judge It</button>
+    <button class="ghost" id="toManual" data-i18n="toManual">🤫 Switch to Manual Selection</button>
   </div>
 
   <!-- result -->
   <div class="card hidden" id="scrResult">
     <div class="big" id="resEmoji">⭐</div>
     <p class="result" id="resText"></p>
-    <button class="primary" id="nextBtn">继续</button>
+    <button class="primary" id="nextBtn" data-i18n="next">Continue</button>
   </div>
 
   <!-- end -->
@@ -118,63 +120,148 @@
     <div class="big" id="endEmoji">🏆</div>
     <div class="ctitle" id="endTitle"></div>
     <p class="result" id="endText"></p>
-    <button class="primary" id="restartBtn">🔄 再来一局</button>
+    <button class="primary" id="restartBtn" data-i18n="restart">🔄 Play Again</button>
   </div>
 
-  <p class="note">🔒 隐私：语音分析全在设备上完成，不上传、不保存。建议戴耳机或调低音量，避免音景被麦克风收回去。</p>
+  <p class="note" data-i18n="privacy">🔒 Privacy: voice analysis happens entirely on this device — nothing is uploaded or saved. Headphones or low volume are recommended so the microphone doesn't pick the soundscape back up.</p>
 </div>
 
 <script>
 "use strict";
+
+/* ===== i18n: English default, Chinese via toggle ===== */
+const I18N={en:{
+ title:'Echo Tavern · Tabletop GM Assistant',h1:'🍺 Echo Tavern',
+ sub:'Tabletop GM assistant · put the phone in the middle of the table<br>The GM reads the narration; the tavern listens to your tone',
+ fragments:'⭐ Echo Fragments',round:'Round {n}',morale:'Party Morale',
+ questTitle:'Quest: Collect 5 Echo Fragments',
+ questText:'Each round, draw an event card and the GM reads the narration in character — get the tone right and a fragment appears; then cast a spell (a set tone + intensity). If morale hits zero, the adventure ends.',
+ howMany:'How many adventurers around the table?',startQuest:'⚔️ Start the Adventure',
+ manualOff:'🤫 Quiet mode (no microphone, pick the tone manually)',manualOn:'🤫 Quiet mode is on (pick tones manually)',
+ listenEvent:'🎙️ Start Listening (GM reads the narration)',listenSpell:'🎙️ Start Listening (cast the spell)',
+ spellCoach:'One player casts the spell — tone and intensity must both match (intensity off by one still counts)',
+ manualCoach:'Manual mode: pick the tone and intensity just performed',
+ judge:'✨ Done — Judge It',toManual:'🤫 Switch to Manual Selection',next:'Continue',restart:'🔄 Play Again',
+ privacy:'🔒 Privacy: voice analysis happens entirely on this device — nothing is uploaded or saved. Headphones or low volume are recommended so the microphone doesn\'t pick the soundscape back up.',
+ targetTone:'Target tone: {emoji} {tone}',gmTip:'GM tip: {tip}',
+ spellTitle:'Spell: {title}',spellNeeds:'Needs: {emoji} {tone} · Intensity {dots} ({word})',
+ intLight:'Light',intMedium:'Medium',intStrong:'Strong',intensityLabel:'Intensity',
+ listening:'Listening…',manualPick:'Manual Selection',
+ errNoMic:'This environment doesn\'t support a microphone; switched to manual mode.',
+ errMicFail:'🎙️ The microphone didn\'t open ({name}); switched to manual mode — the game goes on.',
+ errPickTone:'Pick a tone first, then judge.',errNoVoice:'No voice heard yet — read it out loud, or switch to manual selection.',
+ unknown:'unknown',
+ resEventWin:'Tone matched! Heard {emoji} {tone}.<br>An echo fragment appears ({frag}/5), morale +8.',
+ resEventClose:'Very close! Heard {gotEmoji} {got}, target was {targetEmoji} {target}.<br>The fragment wobbled but didn\'t appear, morale +3. Get more in character next round!',
+ resEventMiss:'The tavern didn\'t understand… Heard {gotEmoji} {got}, target was {targetEmoji} {target}.<br>Morale −8. Tip: {tip}.',
+ resSpellWin:'Spell cast! {emoji} {tone}, intensity {word}{exact}.<br>Morale +{gain}.',
+ resSpellExact:', a perfect hit',resSpellWithin:', within tolerance',
+ resSpellMiss:'The spell fizzled… Needed {needEmoji} {need} at {needWord} intensity, heard {gotEmoji} {got} at {gotWord}.<br>Morale −6. Tip: {tip}.',
+ endWinTitle:'Echoes Complete — the Tavern Shines Again!',endLoseTitle:'Morale Spent — the Adventure Pauses',
+ endWinText:'The 5 echo fragments assemble into a complete song above the tavern.',
+ endLoseText:'The fragments are still waiting for you. Have a warm drink and try again next time.',
+ endStats:'{rounds} rounds · {players} adventurers · final morale {morale}'},
+zh:{
+ title:'回声酒馆 · 桌游 GM 助手',h1:'🍺 回声酒馆',
+ sub:'桌游 GM 助手 · 手机放桌子中央<br>GM 念旁白，酒馆听你的语气',
+ fragments:'⭐ 回声碎片',round:'第 {n} 轮',morale:'队伍士气',
+ questTitle:'任务：集齐 5 块回声碎片',
+ questText:'每轮抽一张事件卡，GM 入戏念出旁白——语气对了，碎片现身；念完再施放一个咒语（指定语气+强度）。士气归零，冒险结束。',
+ howMany:'几位冒险者围桌？',startQuest:'⚔️ 开始冒险',
+ manualOff:'🤫 安静模式（不用麦克风，手动选语气）',manualOn:'🤫 安静模式已开（手动选语气）',
+ listenEvent:'🎙️ 开始聆听（GM 念旁白）',listenSpell:'🎙️ 开始聆听（念咒语）',
+ spellCoach:'一位玩家念咒语，语气和强度都要对（强度差一档也算过）',
+ manualCoach:'手动模式：选刚才念出的语气和强度',
+ judge:'✨ 念完了，判定',toManual:'🤫 改用手动选择',next:'继续',restart:'🔄 再来一局',
+ privacy:'🔒 隐私：语音分析全在设备上完成，不上传、不保存。建议戴耳机或调低音量，避免音景被麦克风收回去。',
+ targetTone:'目标语气：{emoji} {tone}',gmTip:'GM 提示：{tip}',
+ spellTitle:'咒语：{title}',spellNeeds:'需要：{emoji} {tone} · 强度 {dots}（{word}）',
+ intLight:'轻',intMedium:'中',intStrong:'重',intensityLabel:'强度',
+ listening:'聆听中…',manualPick:'手动选择',
+ errNoMic:'这个环境不支持麦克风，已切换手动模式。',
+ errMicFail:'🎙️ 麦克风没打开（{name}），已切换手动模式，游戏照常玩。',
+ errPickTone:'先选一个语气再判定。',errNoVoice:'还没听见声音——大声念出来，或改用手动选择。',
+ unknown:'未知',
+ resEventWin:'语气对了！听见的是 {emoji} {tone}。<br>回声碎片现身（{frag}/5），士气 +8。',
+ resEventClose:'很接近！听见 {gotEmoji} {got}，目标是 {targetEmoji} {target}。<br>碎片晃了晃没出来，士气 +3。下一轮再入戏一点！',
+ resEventMiss:'酒馆没听懂……听见 {gotEmoji} {got}，目标是 {targetEmoji} {target}。<br>士气 −8。提示：{tip}。',
+ resSpellWin:'咒语成功！{emoji} {tone} 强度 {word}{exact}。<br>士气 +{gain}。',
+ resSpellExact:'，完美命中',resSpellWithin:'，在容错内',
+ resSpellMiss:'咒语散了……需要 {needEmoji} {need} 强度 {needWord}，听见 {gotEmoji} {got} 强度 {gotWord}。<br>士气 −6。提示：{tip}。',
+ endWinTitle:'回声集齐，酒馆重光！',endLoseTitle:'士气耗尽，冒险暂停',
+ endWinText:'5 块回声碎片在酒馆上空拼成完整的歌。',
+ endLoseText:'碎片还在等你们，喝杯热饮，下次再战。',
+ endStats:'共 {rounds} 轮 · {players} 位冒险者 · 最终士气 {morale}'}};
+let LANG=(function(){try{var q=new URLSearchParams(location.search).get('lang');if(q==='zh'||q==='en')return q;var v=localStorage.getItem('echoTavernLang');if(v==='zh'||v==='en')return v;}catch(e){}return 'en';})();
+function t(k,vars){var str=(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;if(vars)for(var v in vars)str=str.split('{'+v+'}').join(vars[v]);return str;}
+function L(o){return (o&&o[LANG])||(o&&o.en)||o;}
+function applyI18n(){document.documentElement.lang=LANG==='zh'?'zh-CN':'en';document.title=t('title');
+ document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.getAttribute('data-i18n'));});
+ document.querySelectorAll('[data-i18n-html]').forEach(function(el){el.innerHTML=t(el.getAttribute('data-i18n-html'));});}
+function toneName(k){return LANG==='zh'?TONES[k].zh:TONES[k].en;}
+function coach(k){return L(COACH[k]);}
+function intenWord(n){return t(n===1?'intLight':n===2?'intMedium':'intStrong');}
+function toggleLang(){LANG=LANG==='zh'?'en':'zh';try{localStorage.setItem('echoTavernLang',LANG);}catch(e){}
+ applyI18n();buildPickers();hud();
+ $("manualToggle0").textContent=t(state.manual?'manualOn':'manualOff');
+ if(state.errKey)showErrorKey(state.errKey,state.errVars);
+ if(state.card)renderCard();if(state.spell)renderSpell();
+ if(!$("scrListen").classList.contains("hidden")){
+   if(state.manualTone){$("liveEmoji").textContent=TONES[state.manualTone].emoji;$("liveName").textContent=toneName(state.manualTone);}
+   else if(state.manual){$("liveName").textContent=t('manualPick');}
+   else{$("liveName").textContent=t('listening');}}
+ if(state.lastResult&&!$("scrResult").classList.contains("hidden"))renderResult();
+ if(state.ended&&!$("scrEnd").classList.contains("hidden"))renderEnd();}
+
 /* ===== codebook v3: 10 tones (mirrors mic-test.html / ser-rewrite) ===== */
 var TONES={
- calm:{zh:"平静",emoji:"🌿",valence:.20,arousal:.15,tempo:60,bright:.35},
- joy:{zh:"欢乐",emoji:"🎻",valence:.85,arousal:.70,tempo:112,bright:.80},
- tense:{zh:"紧张",emoji:"🌑",valence:-.35,arousal:.80,tempo:96,bright:.45},
- sad:{zh:"悲伤",emoji:"🌧️",valence:-.80,arousal:.25,tempo:52,bright:.25},
- angry:{zh:"愤怒",emoji:"🔥",valence:-.75,arousal:.95,tempo:140,bright:.70},
- surprise:{zh:"惊讶",emoji:"✨",valence:.30,arousal:.90,tempo:120,bright:.90},
- fear:{zh:"恐惧",emoji:"😱",valence:-.55,arousal:.88,tempo:88,bright:.30},
- disgust:{zh:"厌恶",emoji:"🤢",valence:-.70,arousal:.55,tempo:70,bright:.30},
- awe:{zh:"敬畏",emoji:"🌌",valence:.45,arousal:.45,tempo:66,bright:.65},
- humor:{zh:"幽默",emoji:"🤣",valence:.75,arousal:.55,tempo:124,bright:.85}
+ calm:{en:"Calm",zh:"平静",emoji:"🌿",valence:.20,arousal:.15,tempo:60,bright:.35},
+ joy:{en:"Joy",zh:"欢乐",emoji:"🎻",valence:.85,arousal:.70,tempo:112,bright:.80},
+ tense:{en:"Tense",zh:"紧张",emoji:"🌑",valence:-.35,arousal:.80,tempo:96,bright:.45},
+ sad:{en:"Sad",zh:"悲伤",emoji:"🌧️",valence:-.80,arousal:.25,tempo:52,bright:.25},
+ angry:{en:"Angry",zh:"愤怒",emoji:"🔥",valence:-.75,arousal:.95,tempo:140,bright:.70},
+ surprise:{en:"Surprise",zh:"惊讶",emoji:"✨",valence:.30,arousal:.90,tempo:120,bright:.90},
+ fear:{en:"Fear",zh:"恐惧",emoji:"😱",valence:-.55,arousal:.88,tempo:88,bright:.30},
+ disgust:{en:"Disgust",zh:"厌恶",emoji:"🤢",valence:-.70,arousal:.55,tempo:70,bright:.30},
+ awe:{en:"Awe",zh:"敬畏",emoji:"🌌",valence:.45,arousal:.45,tempo:66,bright:.65},
+ humor:{en:"Humor",zh:"幽默",emoji:"🤣",valence:.75,arousal:.55,tempo:124,bright:.85}
 };
-var COACH={calm:"轻声慢读",joy:"放开嗓子笑出来",tense:"压低声音、越念越快",sad:"放慢、带一点哽咽",angry:"吼出来！",surprise:"倒吸一口气",fear:"声音发抖、气息急促",disgust:"捏着鼻子嫌弃脸",awe:"屏住呼吸、轻声惊叹",humor:"笑着念，带吐槽感"};
+var COACH={calm:{en:"soft and slow",zh:"轻声慢读"},joy:{en:"let it out and laugh",zh:"放开嗓子笑出来"},tense:{en:"lower your voice, faster and faster",zh:"压低声音、越念越快"},sad:{en:"slow down, a little choked up",zh:"放慢、带一点哽咽"},angry:{en:"roar it out!",zh:"吼出来！"},surprise:{en:"gasp sharply",zh:"倒吸一口气"},fear:{en:"trembling voice, quick breaths",zh:"声音发抖、气息急促"},disgust:{en:"pinch your nose, disgusted face",zh:"捏着鼻子嫌弃脸"},awe:{en:"hold your breath, whisper in wonder",zh:"屏住呼吸、轻声惊叹"},humor:{en:"read it laughing, with a roast-y edge",zh:"笑着念，带吐槽感"}};
 
 /* ===== 20 event cards: 2 per tone ===== */
 var CARDS=[
- {tone:"calm",emoji:"🏕️",title:"篝火夜话",narr:"「夜幕降临，冒险者们在篝火旁坐下，远处传来潺潺的溪水声，一切都很安宁。」"},
- {tone:"calm",emoji:"🌅",title:"黎明出发",narr:"「天边泛起鱼肚白，鸟儿开始鸣叫。新的一天，慢慢来，不着急。」"},
- {tone:"joy",emoji:"🎉",title:"胜利庆典",narr:"「我们赢啦！巨龙被打败了！今晚酒馆所有人的酒，我请客——干杯！」"},
- {tone:"joy",emoji:"💰",title:"宝藏开箱",narr:"「箱子打开了——金币！宝石！还有一把会发光的剑！我们发财啦！」"},
- {tone:"tense",emoji:"🏃",title:"地牢追逐",narr:"「快跑！身后的脚步声越来越近了——别回头，桥就在前面，千万别停下！」"},
- {tone:"tense",emoji:"⏳",title:"陷阱倒计时",narr:"「墙壁在合拢……十、九、八——快想办法，机关到底在哪儿？！」"},
- {tone:"sad",emoji:"🌧️",title:"雨夜告别",narr:"「对不起……我没能陪你走完最后这一程。答应我，替我看看明天的日出。」"},
- {tone:"sad",emoji:"🕯️",title:"空椅子",narr:"「酒馆角落那把椅子，再也不会有人坐了。老板默默擦着杯子，一言不发。」"},
- {tone:"angry",emoji:"🐉",title:"巨龙怒吼",narr:"「谁敢动我的宝藏？！渺小的人类，你们这是自寻死路！」"},
- {tone:"angry",emoji:"⚔️",title:"骑士宣战",narr:"「够了！我受够了你的谎言——拔剑吧，今天必须有个了断！」"},
- {tone:"surprise",emoji:"🎩",title:"帽子里的兔子",narr:"「等一下……帽子里钻出来的不是兔子，是一条小龙？！它还打了个嗝！」"},
- {tone:"surprise",emoji:"🌀",title:"传送门失控",narr:"「等等，这不是我们要去的地方——天哪，我们在天上飞？！」"},
- {tone:"fear",emoji:"🚪",title:"门后的呼吸",narr:"「它……它就在门后面！我听见它的呼吸了——别开门，求你别开门！」"},
- {tone:"fear",emoji:"👁️",title:"黑暗中的眼睛",narr:"「别出声……黑暗里有一双眼睛，一直在看着我们……它动了！」"},
- {tone:"disgust",emoji:"🤢",title:"沼泽怪味",narr:"「呕——这沼泽的味道……像放了三年的奶酪泡在臭水沟里，谁先走？」"},
- {tone:"disgust",emoji:"🧪",title:"女巫的汤",narr:"「这锅汤里浮着的是什么？眼球？还有……脚趾甲？她说这是大补。」"},
- {tone:"awe",emoji:"🏛️",title:"远古神殿",narr:"「推开石门的那一刻，所有人都屏住了呼吸——整座神殿，悬浮在星空之上。」"},
- {tone:"awe",emoji:"🌌",title:"极光之夜",narr:"「看……天空在跳舞。绿色和紫色的光，像神明随手洒下的丝绸。」"},
- {tone:"humor",emoji:"🗡️",title:"勇者的影子",narr:"「伟大的勇者啊，你刚才那一剑……砍中了自己的影子。影子表示很受伤。」"},
- {tone:"humor",emoji:"🐔",title:"鸡的复仇",narr:"「你踢了村里的鸡。现在，全村的鸡都来了。祝你好运，勇者。」"}
+ {tone:"calm",emoji:"🏕️",title:{en:"Campfire Tales",zh:"篝火夜话"},narr:{en:"“Night falls, and the adventurers sit by the campfire. A stream murmurs in the distance; all is peaceful.”",zh:"「夜幕降临，冒险者们在篝火旁坐下，远处传来潺潺的溪水声，一切都很安宁。」"}},
+ {tone:"calm",emoji:"🌅",title:{en:"Departure at Dawn",zh:"黎明出发"},narr:{en:"“The sky pales at the horizon and the birds begin to sing. A new day — take it slow, no rush.”",zh:"「天边泛起鱼肚白，鸟儿开始鸣叫。新的一天，慢慢来，不着急。」"}},
+ {tone:"joy",emoji:"🎉",title:{en:"Victory Celebration",zh:"胜利庆典"},narr:{en:"“We won! The dragon is defeated! Tonight, drinks for everyone in the tavern are on me — cheers!”",zh:"「我们赢啦！巨龙被打败了！今晚酒馆所有人的酒，我请客——干杯！」"}},
+ {tone:"joy",emoji:"💰",title:{en:"Opening the Treasure",zh:"宝藏开箱"},narr:{en:"“The chest is open — gold coins! Gems! And a glowing sword! We're rich!”",zh:"「箱子打开了——金币！宝石！还有一把会发光的剑！我们发财啦！」"}},
+ {tone:"tense",emoji:"🏃",title:{en:"Dungeon Chase",zh:"地牢追逐"},narr:{en:"“Run! The footsteps behind us are getting closer — don't look back, the bridge is just ahead, don't stop!”",zh:"「快跑！身后的脚步声越来越近了——别回头，桥就在前面，千万别停下！」"}},
+ {tone:"tense",emoji:"⏳",title:{en:"Trap Countdown",zh:"陷阱倒计时"},narr:{en:"“The walls are closing in… ten, nine, eight — think fast, where is the mechanism?!”",zh:"「墙壁在合拢……十、九、八——快想办法，机关到底在哪儿？！」"}},
+ {tone:"sad",emoji:"🌧️",title:{en:"Rainy Night Farewell",zh:"雨夜告别"},narr:{en:"“I'm sorry… I couldn't walk the last stretch with you. Promise me you'll watch tomorrow's sunrise for me.”",zh:"「对不起……我没能陪你走完最后这一程。答应我，替我看看明天的日出。」"}},
+ {tone:"sad",emoji:"🕯️",title:{en:"The Empty Chair",zh:"空椅子"},narr:{en:"“That chair in the tavern corner will never be sat in again. The keeper silently wipes a glass, saying nothing.”",zh:"「酒馆角落那把椅子，再也不会有人坐了。老板默默擦着杯子，一言不发。」"}},
+ {tone:"angry",emoji:"🐉",title:{en:"The Dragon's Roar",zh:"巨龙怒吼"},narr:{en:"“Who dares touch my treasure?! Tiny humans, you are courting death!”",zh:"「谁敢动我的宝藏？！渺小的人类，你们这是自寻死路！」"}},
+ {tone:"angry",emoji:"⚔️",title:{en:"The Knight Declares War",zh:"骑士宣战"},narr:{en:"“Enough! I'm sick of your lies — draw your sword; today we settle this!”",zh:"「够了！我受够了你的谎言——拔剑吧，今天必须有个了断！」"}},
+ {tone:"surprise",emoji:"🎩",title:{en:"Rabbit in the Hat",zh:"帽子里的兔子"},narr:{en:"“Wait… what came out of the hat isn't a rabbit, it's a baby dragon?! And it just burped!”",zh:"「等一下……帽子里钻出来的不是兔子，是一条小龙？！它还打了个嗝！」"}},
+ {tone:"surprise",emoji:"🌀",title:{en:"Portal Malfunction",zh:"传送门失控"},narr:{en:"“Wait, this isn't where we were going — oh my, are we flying in the sky?!”",zh:"「等等，这不是我们要去的地方——天哪，我们在天上飞？！」"}},
+ {tone:"fear",emoji:"🚪",title:{en:"Breathing Behind the Door",zh:"门后的呼吸"},narr:{en:"“It… it's right behind the door! I can hear it breathing — don't open it, please don't open it!”",zh:"「它……它就在门后面！我听见它的呼吸了——别开门，求你别开门！」"}},
+ {tone:"fear",emoji:"👁️",title:{en:"Eyes in the Dark",zh:"黑暗中的眼睛"},narr:{en:"“Don't make a sound… in the darkness there's a pair of eyes, watching us the whole time… it moved!”",zh:"「别出声……黑暗里有一双眼睛，一直在看着我们……它动了！」"}},
+ {tone:"disgust",emoji:"🤢",title:{en:"Swamp Stench",zh:"沼泽怪味"},narr:{en:"“Ugh — the smell of this swamp… like three-year-old cheese soaking in a sewer. Who goes first?”",zh:"「呕——这沼泽的味道……像放了三年的奶酪泡在臭水沟里，谁先走？」"}},
+ {tone:"disgust",emoji:"🧪",title:{en:"The Witch's Soup",zh:"女巫的汤"},narr:{en:"“What's floating in this soup? Eyeballs? And… toenails? She says it's very nourishing.”",zh:"「这锅汤里浮着的是什么？眼球？还有……脚趾甲？她说这是大补。」"}},
+ {tone:"awe",emoji:"🏛️",title:{en:"Ancient Temple",zh:"远古神殿"},narr:{en:"“The moment the stone door opened, everyone held their breath — the whole temple floats above a sea of stars.”",zh:"「推开石门的那一刻，所有人都屏住了呼吸——整座神殿，悬浮在星空之上。」"}},
+ {tone:"awe",emoji:"🌌",title:{en:"Aurora Night",zh:"极光之夜"},narr:{en:"“Look… the sky is dancing. Green and purple light, like silk casually scattered by the gods.”",zh:"「看……天空在跳舞。绿色和紫色的光，像神明随手洒下的丝绸。」"}},
+ {tone:"humor",emoji:"🗡️",title:{en:"The Hero's Shadow",zh:"勇者的影子"},narr:{en:"“O great hero, that sword stroke just now… hit your own shadow. The shadow is deeply hurt.”",zh:"「伟大的勇者啊，你刚才那一剑……砍中了自己的影子。影子表示很受伤。」"}},
+ {tone:"humor",emoji:"🐔",title:{en:"Revenge of the Chickens",zh:"鸡的复仇"},narr:{en:"“You kicked a village chicken. Now all the village chickens have come. Good luck, hero.”",zh:"「你踢了村里的鸡。现在，全村的鸡都来了。祝你好运，勇者。」"}}
 ];
 var SPELLS=[
- {tone:"joy",intensity:3,emoji:"☀️",title:"阳光爆发",narr:"「以酒馆之名，快乐——爆发吧！」"},
- {tone:"calm",intensity:1,emoji:"🍃",title:"宁静结界",narr:"「风啊，轻轻地，带走所有喧嚣……」"},
- {tone:"angry",intensity:3,emoji:"🔥",title:"怒焰冲击",narr:"「燃烧吧！把一切都烧成灰烬！」"},
- {tone:"awe",intensity:2,emoji:"🌌",title:"星辰召唤",narr:"「群星啊，回应我的呼唤，降临于此……」"},
- {tone:"fear",intensity:2,emoji:"👻",title:"恐惧尖啸",narr:"「听见了吗……它们来了……快逃……」"},
- {tone:"humor",intensity:2,emoji:"🤣",title:"笑气术",narr:"「哈哈哈——停不下来啦，敌人笑到打滚！」"},
- {tone:"sad",intensity:1,emoji:"🌧️",title:"哀雨术",narr:"「雨啊，替我哭一场吧……」"},
- {tone:"surprise",intensity:3,emoji:"✨",title:"惊雷闪现",narr:"「什么？！看招——闪现！」"},
- {tone:"tense",intensity:2,emoji:"🌑",title:"暗影疾行",narr:"「快、再快一点，影子跟上我……」"},
- {tone:"disgust",intensity:2,emoji:"🤢",title:"恶臭云雾",narr:"「呕——闻闻这个味道，退散吧！」"}
+ {tone:"joy",intensity:3,emoji:"☀️",title:{en:"Sunburst",zh:"阳光爆发"},narr:{en:"“In the name of the tavern, joy — burst forth!”",zh:"「以酒馆之名，快乐——爆发吧！」"}},
+ {tone:"calm",intensity:1,emoji:"🍃",title:{en:"Tranquility Ward",zh:"宁静结界"},narr:{en:"“Wind, gently now, carry away all the noise…”",zh:"「风啊，轻轻地，带走所有喧嚣……」"}},
+ {tone:"angry",intensity:3,emoji:"🔥",title:{en:"Raging Flame Strike",zh:"怒焰冲击"},narr:{en:"“Burn! Burn everything to ashes!”",zh:"「燃烧吧！把一切都烧成灰烬！」"}},
+ {tone:"awe",intensity:2,emoji:"🌌",title:{en:"Starfall Summoning",zh:"星辰召唤"},narr:{en:"“Stars, answer my call and descend upon this place…”",zh:"「群星啊，回应我的呼唤，降临于此……」"}},
+ {tone:"fear",intensity:2,emoji:"👻",title:{en:"Terror Shriek",zh:"恐惧尖啸"},narr:{en:"“Do you hear them… they're coming… run…”",zh:"「听见了吗……它们来了……快逃……」"}},
+ {tone:"humor",intensity:2,emoji:"🤣",title:{en:"Laughing Gas",zh:"笑气术"},narr:{en:"“Hahaha — I can't stop, the enemy is rolling with laughter!”",zh:"「哈哈哈——停不下来啦，敌人笑到打滚！」"}},
+ {tone:"sad",intensity:1,emoji:"🌧️",title:{en:"Rain of Sorrow",zh:"哀雨术"},narr:{en:"“Rain, cry a while for me…”",zh:"「雨啊，替我哭一场吧……」"}},
+ {tone:"surprise",intensity:3,emoji:"✨",title:{en:"Thunderclap Blink",zh:"惊雷闪现"},narr:{en:"“What?! Take this — blink!”",zh:"「什么？！看招——闪现！」"}},
+ {tone:"tense",intensity:2,emoji:"🌑",title:{en:"Shadow Dash",zh:"暗影疾行"},narr:{en:"“Faster, faster still — shadow, keep up with me…”",zh:"「快、再快一点，影子跟上我……」"}},
+ {tone:"disgust",intensity:2,emoji:"🤢",title:{en:"Stench Cloud",zh:"恶臭云雾"},narr:{en:"“Ugh — smell this and begone!”",zh:"「呕——闻闻这个味道，退散吧！」"}}
 ];
 
 function clamp(x,lo,hi){return Math.min(hi,Math.max(lo,x));}
@@ -254,43 +341,58 @@ function startMusic(){if(ensureAudio()&&!music.muted&&!music.timer)musicStep();}
 /* ===== game state ===== */
 var state={players:3,morale:50,fragments:0,round:1,deck:[],card:null,spell:null,
   phase:"setup",manual:false,ctx:null,stream:null,analyser:null,timer:null,raf:null,
-  samples:[],manualTone:null,manualIntensity:2,smoothV:null,smoothA:null};
+  samples:[],manualTone:null,manualIntensity:2,smoothV:null,smoothA:null,lastResult:null,ended:false,won:false,errKey:null,errVars:null,nextAction:null};
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function show(id){["scrSetup","scrCard","scrSpell","scrListen","scrResult","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id);});}
 function hud(){
   $("frag").textContent=state.fragments+"/5";
-  $("round").textContent=state.round;
+  $("roundWrap").textContent=t('round',{n:state.round});
   $("moraleNum").textContent=state.morale;
   $("moraleBar").style.width=clamp(state.morale,0,100)+"%";
 }
+function renderCard(){
+  var c=state.card,tn=TONES[c.tone];
+  $("cardEmoji").textContent=c.emoji;$("cardTitle").textContent=L(c.title);
+  $("cardNarr").textContent=L(c.narr);
+  $("cardTarget").textContent=t('targetTone',{emoji:tn.emoji,tone:toneName(c.tone)});
+  $("cardCoach").textContent=t('gmTip',{tip:coach(c.tone)});
+}
 function drawCard(){
   if(!state.deck.length)state.deck=shuffle(CARDS.slice());
-  state.card=state.deck.pop();
-  var c=state.card,t=TONES[c.tone];
-  $("cardEmoji").textContent=c.emoji;$("cardTitle").textContent=c.title;
-  $("cardNarr").textContent=c.narr;
-  $("cardTarget").textContent="目标语气："+t.emoji+" "+t.zh;
-  $("cardCoach").textContent="GM 提示："+COACH[c.tone];
-  setMusic(c.tone,2);state.phase="event";show("scrCard");hud();
+  state.card=state.deck.pop();state.ended=false;
+  renderCard();
+  setMusic(state.card.tone,2);state.phase="event";show("scrCard");hud();
+}
+function renderSpell(){
+  var s=state.spell,tn=TONES[s.tone];
+  $("spellEmoji").textContent=s.emoji;$("spellTitle").textContent=t('spellTitle',{title:L(s.title)});
+  $("spellNarr").textContent=L(s.narr);
+  $("spellTarget").textContent=t('spellNeeds',{emoji:tn.emoji,tone:toneName(s.tone),dots:"●".repeat(s.intensity)+"○".repeat(3-s.intensity),word:intenWord(s.intensity)});
 }
 function drawSpell(){
   state.spell=SPELLS[Math.floor(Math.random()*SPELLS.length)];
-  var s=state.spell,t=TONES[s.tone];
-  $("spellEmoji").textContent=s.emoji;$("spellTitle").textContent="咒语："+s.title;
-  $("spellNarr").textContent=s.narr;
-  $("spellTarget").textContent="需要："+t.emoji+" "+t.zh+" · 强度 "+"●".repeat(s.intensity)+"○".repeat(3-s.intensity);
-  setMusic(s.tone,s.intensity);state.phase="spell";show("scrSpell");hud();
+  renderSpell();
+  setMusic(state.spell.tone,state.spell.intensity);state.phase="spell";show("scrSpell");hud();
 }
-function result(emoji,text,next){
-  $("resEmoji").textContent=emoji;$("resText").innerHTML=text;
+function renderResult(){
+  var r=state.lastResult;if(!r)return;
+  $("resEmoji").textContent=r.emoji;$("resText").innerHTML=t(r.key,r.vars);
+}
+function result(emoji,key,vars,next){
+  state.lastResult={emoji:emoji,key:key,vars:vars};
+  renderResult();
   state.nextAction=next;show("scrResult");hud();
 }
-function endGame(win){
-  stopMic();
+function renderEnd(){
+  var win=state.won;
   $("endEmoji").textContent=win?"🏆":"🌑";
-  $("endTitle").textContent=win?"回声集齐，酒馆重光！":"士气耗尽，冒险暂停";
-  $("endText").innerHTML=(win?"5 块回声碎片在酒馆上空拼成完整的歌。":"碎片还在等你们，喝杯热饮，下次再战。")+
-    "<br>共 "+state.round+" 轮 · "+state.players+" 位冒险者 · 最终士气 "+state.morale;
+  $("endTitle").textContent=t(win?'endWinTitle':'endLoseTitle');
+  $("endText").innerHTML=t(win?'endWinText':'endLoseText')+"<br>"+
+    t('endStats',{rounds:state.round,players:state.players,morale:state.morale});
+}
+function endGame(win){
+  stopMic();state.ended=true;state.won=win;
+  renderEnd();
   show("scrEnd");hud();
 }
 function checkEnd(){
@@ -300,8 +402,8 @@ function checkEnd(){
 }
 
 /* ===== listening ===== */
-function showError(m){var b=$("errBox");b.innerHTML=m;b.style.display="block";}
-function hideError(){$("errBox").style.display="none";}
+function showErrorKey(k,vars){state.errKey=k;state.errVars=vars;var b=$("errBox");b.innerHTML=t(k,vars);b.style.display="block";}
+function hideError(){state.errKey=null;$("errBox").style.display="none";}
 function centroidOf(an,sr){
   var bins=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(bins);
   var binHz=sr/an.fftSize,num=0,den=0;
@@ -335,7 +437,7 @@ function tick(){
   state.samples.push({tone:best,intensity:inten});
   var tt=TONES[best];
   $("liveBox").classList.remove("dim");
-  $("liveEmoji").textContent=tt.emoji;$("liveName").textContent=tt.zh;
+  $("liveEmoji").textContent=tt.emoji;$("liveName").textContent=toneName(best);
   $("liveDots").textContent="●".repeat(inten)+"○".repeat(3-inten);
   setMusic(best,inten);
 }
@@ -346,10 +448,10 @@ function startListen(){
   show("scrListen");startMusic();
   if(state.manual){enterManual();return;}
   $("manualBox").classList.add("hidden");$("toManual").classList.remove("hidden");
-  $("liveEmoji").textContent="🎧";$("liveName").textContent="聆听中…";$("liveDots").textContent="○○○";
+  $("liveEmoji").textContent="🎧";$("liveName").textContent=t('listening');$("liveDots").textContent="○○○";
   if(state.analyser)return; /* mic already running */
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    showError("这个环境不支持麦克风，已切换手动模式。");enterManual();return;
+    showErrorKey('errNoMic');enterManual();return;
   }
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}})
   .then(function(stream){
@@ -360,7 +462,7 @@ function startListen(){
     src.connect(state.analyser);
     drawWave();state.timer=setInterval(tick,250);startMusic();
   }).catch(function(err){
-    showError("🎙️ 麦克风没打开（"+(err&&err.name?err.name:"未知")+"），已切换手动模式，游戏照常玩。");
+    showErrorKey('errMicFail',{name:(err&&err.name?err.name:t('unknown'))});
     enterManual();
   });
 }
@@ -373,7 +475,7 @@ function stopMic(){
 function enterManual(){
   state.manual=true;
   $("manualBox").classList.remove("hidden");$("toManual").classList.add("hidden");
-  $("liveEmoji").textContent="🤫";$("liveName").textContent="手动选择";$("liveDots").textContent="";
+  $("liveEmoji").textContent="🤫";$("liveName").textContent=t('manualPick');$("liveDots").textContent="";
   $("liveBox").classList.remove("dim");
 }
 function verdict(){
@@ -389,7 +491,7 @@ function verdict(){
 }
 function judge(){
   var v=verdict();
-  if(!v){showError(state.manual?"先选一个语气再判定。":"还没听见声音——大声念出来，或改用手动选择。");return;}
+  if(!v){showErrorKey(state.manual?'errPickTone':'errNoVoice');return;}
   hideError();
   var got=TONES[v.tone];
   if(state.phase==="event"){
@@ -397,16 +499,16 @@ function judge(){
     if(v.tone===target){
       state.fragments++;state.morale=clamp(state.morale+8,0,100);
       if(checkEnd())return;
-      result("⭐","语气对了！听见的是 "+got.emoji+" "+got.zh+"。<br>回声碎片现身（"+state.fragments+"/5），士气 +8。",drawSpell);
+      result("⭐",'resEventWin',{emoji:got.emoji,tone:toneName(v.tone),frag:state.fragments},drawSpell);
     }else{
       var dv=got.valence-tt.valence,da=got.arousal-tt.arousal,dist=Math.sqrt(dv*dv+da*da);
       if(dist<0.45){
         state.morale=clamp(state.morale+3,0,100);
-        result("🌤️","很接近！听见 "+got.emoji+" "+got.zh+"，目标是 "+tt.emoji+" "+tt.zh+"。<br>碎片晃了晃没出来，士气 +3。下一轮再入戏一点！",drawSpell);
+        result("🌤️",'resEventClose',{gotEmoji:got.emoji,got:toneName(v.tone),targetEmoji:tt.emoji,target:toneName(target)},drawSpell);
       }else{
         state.morale=clamp(state.morale-8,0,100);
         if(checkEnd())return;
-        result("🌫️","酒馆没听懂……听见 "+got.emoji+" "+got.zh+"，目标是 "+tt.emoji+" "+tt.zh+"。<br>士气 −8。提示："+COACH[target]+"。",drawSpell);
+        result("🌫️",'resEventMiss',{gotEmoji:got.emoji,got:toneName(v.tone),targetEmoji:tt.emoji,target:toneName(target),tip:coach(target)},drawSpell);
       }
     }
   }else{ /* spell */
@@ -415,62 +517,68 @@ function judge(){
     if(toneOk&&intenOk){
       var exact=v.intensity===s.intensity;
       state.morale=clamp(state.morale+(exact?12:10),0,100);
-      result("🪄","咒语成功！"+got.emoji+" "+got.zh+" 强度 "+v.intensity+(exact?"，完美命中":"，在容错内")+"。<br>士气 +"+(exact?12:10)+"。",nextRound);
+      result("🪄",'resSpellWin',{emoji:got.emoji,tone:toneName(v.tone),word:intenWord(v.intensity),exact:t(exact?'resSpellExact':'resSpellWithin'),gain:(exact?12:10)},nextRound);
     }else{
       state.morale=clamp(state.morale-6,0,100);
       if(checkEnd())return;
-      result("💨","咒语散了……需要 "+st.emoji+" "+st.zh+" 强度 "+s.intensity+"，听见 "+got.emoji+" "+got.zh+" 强度 "+v.intensity+"。<br>士气 −6。提示："+COACH[s.tone]+"。",nextRound);
+      result("💨",'resSpellMiss',{needEmoji:st.emoji,need:toneName(s.tone),needWord:intenWord(s.intensity),gotEmoji:got.emoji,got:toneName(v.tone),gotWord:intenWord(v.intensity),tip:coach(s.tone)},nextRound);
     }
   }
 }
 function nextRound(){state.round++;drawCard();}
 
 /* ===== wiring ===== */
-var playersEl=$("players");
-[2,3,4,5,6].forEach(function(n){
-  var b=document.createElement("button");b.textContent=n+"人";
-  if(n===state.players)b.classList.add("sel");
-  b.onclick=function(){state.players=n;playersEl.querySelectorAll("button").forEach(function(o){o.classList.remove("sel");});b.classList.add("sel");};
-  playersEl.appendChild(b);
-});
-var grid=$("toneGrid");
-Object.keys(TONES).forEach(function(k){
-  var b=document.createElement("button");b.textContent=TONES[k].emoji+" "+TONES[k].zh;
-  b.onclick=function(){
-    state.manualTone=k;
-    grid.querySelectorAll("button").forEach(function(o){o.classList.remove("sel");});
-    b.classList.add("sel");setMusic(k,state.manualIntensity);startMusic();
-    $("liveEmoji").textContent=TONES[k].emoji;$("liveName").textContent=TONES[k].zh;
-    $("liveDots").textContent="●".repeat(state.manualIntensity)+"○".repeat(3-state.manualIntensity);
-  };
-  grid.appendChild(b);
-});
-var intenRow=$("intenRow");
-[1,2,3].forEach(function(n){
-  var b=document.createElement("button");b.textContent="强度 "+"●".repeat(n);
-  if(n===2)b.classList.add("sel");
-  b.onclick=function(){state.manualIntensity=n;intenRow.querySelectorAll("button").forEach(function(o){o.classList.remove("sel");});b.classList.add("sel");
-    if(state.manualTone)$("liveDots").textContent="●".repeat(n)+"○".repeat(3-n);};
-  intenRow.appendChild(b);
-});
+function buildPickers(){
+  var playersEl=$("players");playersEl.innerHTML="";
+  [2,3,4,5,6].forEach(function(n){
+    var b=document.createElement("button");b.textContent=LANG==='zh'?n+"人":n;
+    if(n===state.players)b.classList.add("sel");
+    b.onclick=function(){state.players=n;playersEl.querySelectorAll("button").forEach(function(o){o.classList.remove("sel");});b.classList.add("sel");};
+    playersEl.appendChild(b);
+  });
+  var grid=$("toneGrid");grid.innerHTML="";
+  Object.keys(TONES).forEach(function(k){
+    var b=document.createElement("button");b.textContent=TONES[k].emoji+" "+toneName(k);
+    if(state.manualTone===k)b.classList.add("sel");
+    b.onclick=function(){
+      state.manualTone=k;
+      grid.querySelectorAll("button").forEach(function(o){o.classList.remove("sel");});
+      b.classList.add("sel");setMusic(k,state.manualIntensity);startMusic();
+      $("liveEmoji").textContent=TONES[k].emoji;$("liveName").textContent=toneName(k);
+      $("liveDots").textContent="●".repeat(state.manualIntensity)+"○".repeat(3-state.manualIntensity);
+    };
+    grid.appendChild(b);
+  });
+  var intenRow=$("intenRow");intenRow.innerHTML="";
+  [1,2,3].forEach(function(n){
+    var b=document.createElement("button");b.textContent=t('intensityLabel')+" "+intenWord(n)+" "+"●".repeat(n);
+    if(n===state.manualIntensity)b.classList.add("sel");
+    b.onclick=function(){state.manualIntensity=n;intenRow.querySelectorAll("button").forEach(function(o){o.classList.remove("sel");});b.classList.add("sel");
+      if(state.manualTone)$("liveDots").textContent="●".repeat(n)+"○".repeat(3-n);};
+    intenRow.appendChild(b);
+  });
+}
+buildPickers();
 $("startQuest").onclick=function(){
-  state.morale=50;state.fragments=0;state.round=1;state.deck=shuffle(CARDS.slice());
+  state.morale=50;state.fragments=0;state.round=1;state.deck=shuffle(CARDS.slice());state.ended=false;
   startMusic();drawCard();
 };
 $("manualToggle0").onclick=function(){
-  state.manual=true;this.textContent="🤫 安静模式已开（手动选语气）";
+  state.manual=true;this.textContent=t('manualOn');
 };
 $("listenEvent").onclick=startListen;
 $("listenSpell").onclick=startListen;
 $("judgeBtn").onclick=judge;
 $("toManual").onclick=enterManual;
 $("nextBtn").onclick=function(){if(state.nextAction)state.nextAction();};
-$("restartBtn").onclick=function(){show("scrSetup");state.morale=50;state.fragments=0;state.round=1;hud();};
+$("restartBtn").onclick=function(){show("scrSetup");state.morale=50;state.fragments=0;state.round=1;state.ended=false;hud();};
 $("muteBtn").onclick=function(){
   music.muted=!music.muted;this.textContent=music.muted?"🔇":"🔊";
   if(music.muted&&music.timer){clearTimeout(music.timer);music.timer=null;}
   if(!music.muted)startMusic();
 };
+applyI18n();
+$("manualToggle0").textContent=t(state.manual?'manualOn':'manualOff');
 hud();
 </script>
 </body>
