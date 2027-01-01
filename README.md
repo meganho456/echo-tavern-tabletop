@@ -25,6 +25,11 @@ intensity of their voice decide whether the spell lands.
 ## How the app listens
 The phone runs the clean-room SER engine — **https://github.com/meganho456/echo-tavern-ser** (v0.2.0: emotion2vec+ backend + hybrid prosody fusion, 10 tones × 3 intensities). Live mic demo: https://meganho456.github.io/echo-tavern/mic-test.html — audio is analysed on-device, nothing is uploaded. The detected tone+intensity maps through codebook v3 to soundscape parameters (tempo/density/brightness/layers) and judges spellcasting.
 
+## iOS app
+The same web pages are packaged as an iPhone app with Capacitor. `npm install`,
+then `npm run ios:sync` rebuilds it and `npm test` plays a multiplayer game in
+test browsers. Release steps: [docs/testflight-setup.md](docs/testflight-setup.md).
+
 ## Multiplayer
 **[app/multiplayer.html](app/multiplayer.html)** — one phone each, open it in
 the browser and play online, no app to install:

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Echo Tavern · Multiplayer</title>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="vendor/peerjs.min.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#1d1430,#2b1a3e 55%,#3a2140);color:#f3e9d2;min-height:100vh;display:flex;justify-content:center}
@@ -157,7 +157,7 @@
   </div>
 
   <p class="note" data-i18n-html="privacyNote">🔒 Privacy: voice analysis happens entirely on your own device. Only the judged tone is sent to friends in your room — no audio is uploaded.<br>
-  Dropped out? Refresh the page and rejoin with the <b>same room code + same nickname</b> to restore your score.<br>
+  Dropped out? <a href="multiplayer.html">Tap here</a> and rejoin with the <b>same room code + same nickname</b> to restore your score.<br>
   <a href="index.html">← Single-phone GM assistant (gather round one phone)</a></p>
 </div>
 
@@ -198,17 +198,17 @@ en:{
  judgeBtn:"✨ Done — judge it",toManual:"🤫 Switch to manual picking",
  continueBtn:"Continue",waitHost:"Waiting for the host to continue…",
  restartBtn:"🔄 Play again (host)",waitRestart:"Waiting for the host to start another game…",
- privacyNote:"🔒 Privacy: voice analysis happens entirely on your own device. Only the judged tone is sent to friends in your room — no audio is uploaded.<br>Dropped out? Refresh the page and rejoin with the <b>same room code + same nickname</b> to restore your score.<br><a href=\"index.html\">← Single-phone GM assistant (gather round one phone)</a>",
+ privacyNote:"🔒 Privacy: voice analysis happens entirely on your own device. Only the judged tone is sent to friends in your room — no audio is uploaded.<br>Dropped out? <a href=\"multiplayer.html\">Tap here</a> and rejoin with the <b>same room code + same nickname</b> to restore your score.<br><a href=\"index.html\">← Single-phone GM assistant (gather round one phone)</a>",
  defaultHost:"Host",defaultAdventurer:"Adventurer",
  creatingRoom:"Creating room…",joiningRoom:"Joining room {code}…",
  notConnectedYet:"Not connected yet… check the room code and that the host's page is open, then try again.",
  codeLength:"The room code is 4 letters — check the host's phone.",
  roomFull:"🚪 That room is full (6 players max).",
  roomNotFound:"🚪 Can't find that room — is the code right, and has the host created it?",
- connLost:"📴 Connection to the host dropped. Refresh the page and rejoin with the same room code + same nickname to restore your score.",
+ connLost:"📴 Connection to the host dropped. <a href=\"multiplayer.html\">Tap here to reconnect</a>, then rejoin with the same room code + same nickname to restore your score.",
  createFail:"😢 Couldn't create the room ({type}). The multiplayer service may be unreachable right now — try the <a href=\"index.html\">single-phone version</a>, or retry in a bit.",
  connFail:"😢 Multiplayer failed ({type}). Try the <a href=\"index.html\">single-phone version</a>, or switch networks and retry.",
- peerUnavailable:"😢 The multiplayer component didn't load (network or CDN unreachable). You can play the <a href=\"index.html\">single-phone GM assistant</a> meanwhile — one phone round the table works too — or switch networks and refresh.",
+ peerUnavailable:"😢 The multiplayer component didn't load (the page is incomplete). You can play the <a href=\"index.html\">single-phone GM assistant</a> meanwhile — one phone round the table works too — or switch networks and refresh.",
  micUnsupported:"This environment doesn't support a microphone — switched to manual mode.",
  micFail:"🎙️ Microphone didn't open ({name}) — switched to manual mode; the game plays on.",
  pickToneFirst:"Pick a tone first, then judge.",
@@ -263,17 +263,17 @@ zh:{
  judgeBtn:"✨ 念完了，判定",toManual:"🤫 改用手动选择",
  continueBtn:"继续",waitHost:"等待房主继续…",
  restartBtn:"🔄 再来一局（房主）",waitRestart:"等待房主再来一局…",
- privacyNote:"🔒 隐私：语音分析全在自己设备上完成，只把判定出的语气发给同房间朋友，不上传录音。<br>掉线了？刷新页面，用<b>同一个房间码 + 同一个昵称</b>重新加入即可恢复分数。<br><a href=\"index.html\">← 单机 GM 助手版（一台手机围桌玩）</a>",
+ privacyNote:"🔒 隐私：语音分析全在自己设备上完成，只把判定出的语气发给同房间朋友，不上传录音。<br>掉线了？<a href=\"multiplayer.html\">点这里</a>，用<b>同一个房间码 + 同一个昵称</b>重新加入即可恢复分数。<br><a href=\"index.html\">← 单机 GM 助手版（一台手机围桌玩）</a>",
  defaultHost:"房主",defaultAdventurer:"冒险者",
  creatingRoom:"正在创建房间…",joiningRoom:"正在加入房间 {code}…",
  notConnectedYet:"还没连上…确认房间码没错、房主页面开着，再试一次。",
  codeLength:"房间码是 4 个字母，看看房主手机上显示的。",
  roomFull:"🚪 房间满了（最多 6 人）。",
  roomNotFound:"🚪 找不到这个房间——房间码对吗？房主创建房间了吗？",
- connLost:"📴 和房主的连接断了。刷新页面，用同一个房间码 + 同一个昵称重新加入即可恢复。",
+ connLost:"📴 和房主的连接断了。<a href=\"multiplayer.html\">点这里重连</a>，用同一个房间码 + 同一个昵称重新加入即可恢复。",
  createFail:"😢 创建房间失败（{type}）。联机服务可能暂时不可达，可以先玩<a href=\"index.html\">单机版</a>，或稍后重试。",
  connFail:"😢 联机失败（{type}）。可以先玩<a href=\"index.html\">单机版</a>，或换个网络重试。",
- peerUnavailable:"😢 联机组件没加载成功（网络或 CDN 不可达）。可以先玩<a href=\"index.html\">单机 GM 助手版</a>，一台手机围桌也能玩；或换个网络刷新重试。",
+ peerUnavailable:"😢 联机组件没加载成功（页面不完整）。可以先玩<a href=\"index.html\">单机 GM 助手版</a>，一台手机围桌也能玩；或换个网络刷新重试。",
  micUnsupported:"这个环境不支持麦克风，已切换手动模式。",
  micFail:"🎙️ 麦克风没打开（{name}），已切换手动模式，游戏照常玩。",
  pickToneFirst:"先选一个语气再判定。",
@@ -482,7 +482,7 @@ function startMusic(){if(ensureAudio()&&!music.muted&&!music.timer)musicStep();}
 /* ============================================================
    Multiplayer protocol (PeerJS / WebRTC data channels)
    Host id: "echo-tavern-<CODE>"  (CODE = 4 letters)
-   client -> host : {t:"join",name} | {t:"verdict",phase,round,tone,intensity}
+   client -> host : {t:"join",name,key} | {t:"verdict",phase,round,tone,intensity}
                     {t:"live",tone,intensity}   (throttled ~2/s, actor only)
    host -> client : {t:"welcome",you,state} | {t:"state",state}
                     {t:"live",from,tone,intensity}
@@ -494,6 +494,19 @@ var me={id:null,name:"",isHost:false};
 var peer=null,hostConn=null,conns={}; /* host: peerId -> DataConnection */
 var G=null; /* game state (host owns; clients mirror) */
 var deck=[]; /* host only */
+var playerKeys={}; /* host only, never broadcast: peerId -> private device key, used to recognise a rejoin */
+
+/* ---------- remembered on this device, so rejoining is one tap ---------- */
+function remember(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function recall(k){try{return localStorage.getItem(k)||"";}catch(e){return "";}}
+function deviceKey(){
+  var k=recall("echoTavernDevice");
+  if(!k){
+    k=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(b){return b.toString(16).padStart(2,"0");}).join("");
+    remember("echoTavernDevice",k);
+  }
+  return k;
+}
 
 function newState(){
   return{phase:"lobby",players:[],fragments:0,morale:50,round:1,
@@ -530,6 +543,7 @@ var hostRetries=0;
 function createRoom(){
   if(typeof Peer==="undefined"){peerUnavailable();return;}
   me.name=($("nickInput").value.trim()||t("defaultHost")).slice(0,12);
+  remember("echoTavernNick",$("nickInput").value.trim());
   me.isHost=true;G=newState();
   var code=makeCode();
   setEntryStatus("creatingRoom");
@@ -568,12 +582,20 @@ function hostOnMessage(conn,msg){
   if(!msg||!msg.t)return;
   if(msg.t==="join"){
     var name=String(msg.name||t("defaultAdventurer")).slice(0,12);
-    /* reconnect: same nickname + disconnected -> restore identity/score */
-    var existing=null;
-    for(var i=0;i<G.players.length;i++)
+    var key=typeof msg.key==="string"?msg.key:"";
+    /* reconnect: same nickname on the same device (even if its old connection hasn't timed out yet),
+       or same nickname + disconnected -> restore identity/score */
+    var existing=null,i;
+    for(i=0;i<G.players.length;i++)
       if(G.players[i].name===name&&!G.players[i].connected)existing=G.players[i];
+    for(i=0;i<G.players.length;i++)
+      if(key&&playerKeys[G.players[i].id]===key&&G.players[i].name===name)existing=G.players[i];
     if(existing){
-      existing.id=conn.peer;existing.connected=true;
+      var oldId=existing.id,oldConn=conns[oldId];
+      delete conns[oldId];delete playerKeys[oldId];
+      existing.id=conn.peer;existing.name=name;existing.connected=true;
+      playerKeys[conn.peer]=key;
+      if(oldConn)try{oldConn.close();}catch(e){}
       if(G.actorId&&!playerById(G.actorId))G.actorId=conn.peer;
       conn.send({t:"welcome",you:conn.peer,state:G});
       hostNotice("noticeRejoin",{name:name});
@@ -581,6 +603,7 @@ function hostOnMessage(conn,msg){
       var active=G.players.filter(function(p){return p.connected;}).length;
       if(active>=6){conn.send({t:"reject",key:"roomFull",text:t("roomFull")});return;}
       G.players.push({id:conn.peer,name:name,score:0,connected:true,host:false});
+      playerKeys[conn.peer]=key;
       conn.send({t:"welcome",you:conn.peer,state:G});
       hostNotice("noticeJoin",{name:name});
     }
@@ -688,6 +711,7 @@ function joinRoom(){
   me.name=($("nickInput").value.trim()||t("defaultAdventurer")).slice(0,12);
   var code=$("codeInput").value.trim().toUpperCase();
   if(code.length!==4){showErrorKey("codeLength");return;}
+  remember("echoTavernNick",$("nickInput").value.trim());remember("echoTavernRoom",code);
   me.isHost=false;
   setEntryStatus("joiningRoom",{code:code});
   peer=new Peer();
@@ -695,7 +719,7 @@ function joinRoom(){
     me.id=id;
     hostConn=peer.connect("echo-tavern-"+code,{reliable:true});
     var joined=false;
-    hostConn.on("open",function(){hostConn.send({t:"join",name:me.name});});
+    hostConn.on("open",function(){hostConn.send({t:"join",name:me.name,key:deviceKey()});});
     hostConn.on("data",function(msg){
       if(!msg||!msg.t)return;
       if(msg.t==="welcome"){joined=true;G=msg.state;$("roomCode").textContent=code;hideError();render();}
@@ -989,6 +1013,7 @@ $("muteBtn").onclick=function(){
   if(!music.muted)startMusic();
 };
 applyLang();
+$("nickInput").value=recall("echoTavernNick");$("codeInput").value=recall("echoTavernRoom");
 if(typeof Peer==="undefined")peerUnavailable();
 </script>
 </body>
