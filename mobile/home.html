@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Echo Tavern</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{background:#1d1430;-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,"PingFang SC",sans-serif;background:linear-gradient(180deg,#1d1430,#2b1a3e 55%,#3a2140);color:#f3e9d2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(64px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
+  main{width:100%;max-width:400px;text-align:center}
+  .logo{font-size:76px;line-height:1.1}
+  h1{font-size:32px;letter-spacing:2px;margin:10px 0 8px}
+  .sub{color:#cbb8e0;font-size:15px;line-height:1.6;margin-bottom:30px}
+  a.mode{display:block;text-decoration:none;text-align:left;border-radius:16px;padding:18px;margin-bottom:14px;color:#f3e9d2;background:rgba(255,255,255,.08);border:1px solid rgba(243,201,105,.3)}
+  a.mode b{display:block;font-size:19px;margin-bottom:5px}
+  a.mode span{font-size:14px;line-height:1.5;color:#cbb8e0}
+  a.main{background:linear-gradient(135deg,#f3c969,#e08a3c);color:#3a2140;border-color:transparent}
+  a.main span{color:#4d2f3f}
+  .note{font-size:13px;color:#b9a3d0;line-height:1.6;margin-top:22px}
+  .lang{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;padding:8px 14px;font-size:14px;font-weight:700;font-family:inherit;background:rgba(0,0,0,.35);color:#f3c969;border:1px solid rgba(243,201,105,.4);border-radius:999px}
+</style>
+</head>
+<body>
+<button class="lang" id="lang">EN | 中文</button>
+<main>
+  <div class="logo">🍺</div>
+  <h1 data-k="title"></h1>
+  <p class="sub" data-k="sub"></p>
+  <a class="mode main" href="multiplayer.html"><b data-k="multi"></b><span data-k="multiSub"></span></a>
+  <a class="mode" href="gm.html"><b data-k="single"></b><span data-k="singleSub"></span></a>
+  <p class="note" data-k="privacy"></p>
+</main>
+<script>
+"use strict";
+var T={
+ en:{title:"Echo Tavern",sub:"Your voice is the magic. Read it in character.",
+  multi:"👥 Play together",multiSub:"One phone each, 2–6 players. Create or join a room.",
+  single:"📱 One phone on the table",singleSub:"Gather round a single phone. No internet needed.",
+  privacy:"🔒 Your voice is analysed on this phone and never recorded or uploaded."},
+ zh:{title:"回声酒馆",sub:"声音即魔法，入戏念出来。",
+  multi:"👥 多人联机",multiSub:"每人一台手机，2–6 人。创建或加入房间。",
+  single:"📱 一台手机围桌玩",singleSub:"大家围着一台手机，无需联网。",
+  privacy:"🔒 语音只在这台手机上分析，不录音、不上传。"}
+};
+var lang="en";
+try{if(localStorage.getItem("echoTavernLang")==="zh")lang="zh";}catch(e){}
+function paint(){
+  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+  document.querySelectorAll("[data-k]").forEach(function(el){el.textContent=T[lang][el.getAttribute("data-k")];});
+}
+document.getElementById("lang").onclick=function(){
+  lang=lang==="zh"?"en":"zh";
+  try{localStorage.setItem("echoTavernLang",lang);}catch(e){}
+  paint();
+};
+paint();
+</script>
+</body>
+</html>

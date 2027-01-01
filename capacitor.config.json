@@ -1,0 +1,9 @@
+{
+  "appId": "com.meganho.echotavern",
+  "appName": "Echo Tavern",
+  "webDir": "www",
+  "backgroundColor": "#1d1430",
+  "plugins": {
+    "SystemBars": { "style": "DARK" }
+  }
+}

@@ -1,0 +1,9 @@
+/* App-only additions to the game pages: notch/home-bar spacing + Home button. */
+html{background:#1d1430;-webkit-text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+.app{padding-top:calc(58px + env(safe-area-inset-top)) !important;padding-bottom:calc(32px + env(safe-area-inset-bottom)) !important}
+.langToggle,#langToggle{top:calc(10px + env(safe-area-inset-top)) !important}
+#homeBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:99;width:auto;padding:8px 14px;font-size:14px;background:rgba(0,0,0,.35);color:#f3c969;border:1px solid rgba(243,201,105,.4);border-radius:999px;margin:0}
+/* Solid strip behind the top buttons so scrolled content doesn't show through. */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(52px + env(safe-area-inset-top));background:#1d1430;z-index:40}

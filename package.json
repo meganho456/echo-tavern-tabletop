@@ -1,0 +1,19 @@
+{
+  "name": "echo-tavern",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Echo Tavern tabletop: web app and iOS wrapper",
+  "scripts": {
+    "build": "node scripts/build-www.mjs",
+    "ios:sync": "npm run build && cap sync ios",
+    "test": "npm run build && node tests/multiplayer.test.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/ios": "^8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "peer": "^1.0.2"
+  }
+}
